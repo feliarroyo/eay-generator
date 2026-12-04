@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from ui.constants import FIB3_FILE, FIB4_FILE
+from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -169,20 +169,24 @@ def is_pack_linked(pack_number):
     pack_path = get_linked_game_pack_path(pack_number)
     return pack_path is not None
 
+def backupFibbage(path, folder_path, file_with_extension):
+    """"Backups the contents of the path passed to the function."""
+    jet = Path(path) / folder_path / file_with_extension
+    game_backup_path = Path(backup_path) / folder_path
+    backup_file = game_backup_path / file_with_extension
+    if backup_file.exists():
+        return # Keep the original backup if it exists
+    os.makedirs(game_backup_path, exist_ok=True)
+    shutil.copy2(jet, backup_file)
+
 def backupFibbage3(path):
-    """"Backups the contents of the path passed to the function, which should be the Fibbage 3 game pack directory."""
-    jpp4_jet = Path(path) / "games/Fibbage3/content/tmishortie.jet"
-    jpp4_backup_path = Path(backup_path) / "games/Fibbage3/content"
-    os.makedirs(jpp4_backup_path, exist_ok=True)
-    shutil.copy2(jpp4_jet, jpp4_backup_path / "tmishortie.jet")
+    """Backups the contents of the path passed to the function, which should be the Fibbage 3 game pack directory."""
+    backupFibbage(path, FIB3_FOLDERPATH, FIB3_FILE_WITH_EXTENSION)
 
 def backupFibbage4(path):
-    """"Backups the contents of the path passed to the function, which should be the Fibbage 4 game pack directory."""
+    """Backups the contents of the path passed to the function, which should be the Fibbage 4 game pack directory."""
     for lang in FIB4_LANGUAGES:
-        jpp9_jet = Path(path) / f"games/Fibbage4/content/{lang}/eayblankie.jet"
-        jpp9_backup_path = Path(backup_path) / f"games/Fibbage4/content/{lang}"
-        os.makedirs(jpp9_backup_path, exist_ok=True)
-        shutil.copy2(jpp9_jet, jpp9_backup_path / "eayblankie.jet")
+        backupFibbage(path, Path(FIB4_FOLDERPATH) / lang, FIB4_FILE_WITH_EXTENSION)
 
 def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
     """Generates the proper files for Enough About You games."""
