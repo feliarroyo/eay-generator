@@ -9,6 +9,12 @@ EARWAX_CATEGORIES = ["household", "tools", "alarm", "vehicle", "Animal", "cartoo
 SUPPORTED_GAMES_ID = ["fibbage_eay", "earwax"]
 SUPPORTED_GAMES_NAMES = ["Fibbage: Enough About You", "Earwax"]
 
+def adjust_formatting(self, text):
+    # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}, helper function for Fibbage 4
+    text = text.replace(PLAYER_SYMBOL, PLAYER_SYMBOL_F4).replace(BLANK_SYMBOL, BLANK_SYMBOL_F4)
+    return text
+
+
 class EAYPrompt:
     def __init__(self, personal_question, screen_question, audio, suggestions, x, us):
         self.personal_question = personal_question
@@ -144,10 +150,6 @@ class fib3EAYTemplate_Data:
 
 # Fibbage 4 eayBlankie.jet:
 class fib4EAYTemplate:
-    def adjust_formatting(self, text):
-        # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}
-        text = text.replace(PLAYER_SYMBOL, PLAYER_SYMBOL_F4).replace(BLANK_SYMBOL, BLANK_SYMBOL_F4)
-        return text
     def __init__(self, prompts):
         self.content = [
             {
@@ -158,9 +160,9 @@ class fib4EAYTemplate:
                 "extraCategories": [],
                 "id": str(index),
                 "isValid": "",
-                "personal": self.adjust_formatting(prompt.personal_question),
+                "personal": adjust_formatting(prompt.personal_question),
                 "portrait": False,
-                "questionText": self.adjust_formatting(prompt.screen_question),
+                "questionText": adjust_formatting(prompt.screen_question),
                 "suggestions": prompt.suggestions,
                 "us": prompt.us,
                 "x": prompt.x,
@@ -175,10 +177,7 @@ class fib4EAYTemplate:
 
 # Fibbage 4 eayBlankie/<id>/data.jet:
 class fib4EAYTemplate_Data:
-    def adjust_formatting(self, text):
-            # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}
-            text = text.replace(PLAYER_SYMBOL, PLAYER_SYMBOL_F4).replace(BLANK_SYMBOL, BLANK_SYMBOL_F4)
-            return text
+    
     def __init__(self, prompt):
         self.fields = [
             {"t": "B", "v": "false", "n": "HasBumperAudio"},
@@ -191,7 +190,7 @@ class fib4EAYTemplate_Data:
                 "t": "A",
                 "v": "questionAudio",
                 "n": "QuestionAudio",
-                "s": self.adjust_formatting(prompt.screen_question),
+                "s": adjust_formatting(prompt.screen_question),
             },
             {"t": "B", "v": "false", "n": "HasPic"},
             {"t": "G", "v": "picture", "n": "Pic"},
