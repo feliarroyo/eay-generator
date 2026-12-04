@@ -1,0 +1,6 @@
+FIB3_FILE = "tmishortie"
+FIB3_FILE_WITH_EXTENSION = "tmishortie.jet"
+FIB3_FOLDERPATH = "games/Fibbage3/content"
+FIB3_FILEPATH = "games/Fibbage3/content/tmishortie.jet"
+FIB4_FILE = "eayblankie"
+FIB4_FILE_WITH_EXTENSION = "eayblankie.jet"
