@@ -84,8 +84,9 @@ class MainMenuWidget(QWidget):
         load_episode_to_temp_folder(episode_name)
         self.parent_window.switch_to_editor(episode_name, read_episode_prompts(episode_name))
         
-    def delete_episode(self, episode_name):
-        episode_path = get_user_data_path() / "episodes" / episode_name
+    def delete_episode(self, episode_name, game_id = "fibbage_eay"):
+        
+        episode_path = get_user_data_path() / "episodes" / game_id / episode_name
         if os.path.exists(episode_path):
             reply = QMessageBox.question(
                 self,
