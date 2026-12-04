@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
+from ui.constants import FIB3_FILE, FIB4_FILE
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -241,11 +242,11 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""
-    return generateFibbageFiles(selected_episodes, "games/Fibbage3/content/", fib3EAYTemplate, fib3EAYTemplate_Data, "tmishortie", build_path, include_base_prompts)
+    return generateFibbageFiles(selected_episodes, "games/Fibbage3/content/", fib3EAYTemplate, fib3EAYTemplate_Data, FIB3_FILE, build_path, include_base_prompts)
 
 def generateFibbage4Files(selected_episodes, include_base_prompts=False, lang="en", build_path=app_build_path):
     """Generates the necessary files for Fibbage 4 based on the provided prompts."""
-    return generateFibbageFiles(selected_episodes, f"games/Fibbage4/content/{lang}/", fib4EAYTemplate, fib4EAYTemplate_Data, "eayblankie", build_path, include_base_prompts)
+    return generateFibbageFiles(selected_episodes, f"games/Fibbage4/content/{lang}/", fib4EAYTemplate, fib4EAYTemplate_Data, FIB4_FILE, build_path, include_base_prompts)
 
 def restore_base_game(game_content_path: Path, backup_path: Path, internal_name):
     """Restores the game to its original state using the backup_path provided."""
@@ -267,13 +268,13 @@ def restore_base_game(game_content_path: Path, backup_path: Path, internal_name)
 def restore_fibbage_3():
     game_content_path = Path(get_linked_game_pack_path(4)) / "games/Fibbage3/content"
     backup_game_path = backup_path / "games/Fibbage3/content"
-    internal_name = "tmishortie"
+    internal_name = FIB3_FILE
     return restore_base_game(game_content_path, backup_game_path, internal_name)
 
 def restore_fibbage_4(lang):
     game_content_path = Path(get_linked_game_pack_path(9)) / f"games/Fibbage4/content/{lang}"
     backup_game_path = backup_path / f"games/Fibbage4/content/{lang}"
-    internal_name = "eayblankie"
+    internal_name = FIB4_FILE
     return restore_base_game(game_content_path, backup_game_path, internal_name)
 
 def get_episode_path(episode_name, game_id="fibbage_eay"):
