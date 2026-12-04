@@ -9,7 +9,7 @@ EARWAX_CATEGORIES = ["household", "tools", "alarm", "vehicle", "Animal", "cartoo
 SUPPORTED_GAMES_ID = ["fibbage_eay", "earwax"]
 SUPPORTED_GAMES_NAMES = ["Fibbage: Enough About You", "Earwax"]
 
-def adjust_formatting(self, text):
+def adjust_formatting(text):
     # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}, helper function for Fibbage 4
     text = text.replace(PLAYER_SYMBOL, PLAYER_SYMBOL_F4).replace(BLANK_SYMBOL, BLANK_SYMBOL_F4)
     return text
