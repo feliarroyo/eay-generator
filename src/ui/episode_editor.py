@@ -66,6 +66,7 @@ class EpisodeEditWidget(QWidget):
         print("Clearing editor and deleting temporary files.")
         delete_temp_folder()
         self.prompts = []
+        self.unsaved_changes = False
 
     def __init__(self, parent_window):
         super().__init__()
