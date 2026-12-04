@@ -286,3 +286,9 @@ def get_episode_path(episode_name, game_id="fibbage_eay"):
 
 def delete_path(episode_path):
     shutil.rmtree(episode_path)
+
+def remove_unused_audio(used_audio_names):
+    """Delete audio files in the temp folder not referenced by any prompt."""
+    for file in temp_path.glob("*.ogg"):
+        if file.name not in used_audio_names:
+            file.unlink()

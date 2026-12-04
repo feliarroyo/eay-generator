@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 from core.fileManager import choose_audio_file, exists_audio, get_unique_filename, remove_audio, save_temp_audio
 from core.models import EAYPrompt
 from ui.prompt_form import CustomDialog, PromptFormWidget
@@ -87,8 +86,7 @@ class PromptFormWidget_ForEditor(PromptFormWidget):
             self.replace_flag = False
             self.current_audio_path = None
         # Remove any update file that may have been originally selected, but not confirmed
-        if Path(UPDATE_AUDIOFILE).is_file():
-            remove_audio(UPDATE_AUDIOFILE)
+        remove_audio(UPDATE_AUDIOFILE)
         self.audio_label.setText(self.tr("No audio"))
     
     def __init__(self, parent_window):

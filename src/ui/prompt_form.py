@@ -45,9 +45,6 @@ class PromptFormWidget(QWidget):
         if self.current_audio_path:
             previous_audio_path = os.path.basename(self.current_audio_path)
         self.current_audio_path = save_temp_audio(source_file_path, previous_audio_path)
-        # Delete previous audio, if any
-        if previous_audio_path is not None and os.path.exists(previous_audio_path):
-            os.remove(previous_audio_path)
         self.audio_label.setText(self.tr("Audio loaded"))
         
     def remove_audio(self):
