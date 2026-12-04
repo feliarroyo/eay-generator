@@ -44,7 +44,7 @@ def update_temp_episode_file(episode_name, content=None):
     
 def copy_temp_files_on_episode_folder(episode_name, game_id="fibbage_eay"):
     """Copy the contents of the temporary session folder to the episode directory."""
-    original_path = get_episode_path(game_id, episode_name)
+    original_path = get_episode_path(episode_name, game_id)
     os.makedirs(original_path, exist_ok=True)
     backup_path = original_path.parent / (original_path.name + ".bak")
     
@@ -67,11 +67,6 @@ def delete_temp_folder():
     if os.path.exists(temp_path):
         shutil.rmtree(temp_path)
         print(f"Temporary folder '{temp_path}' deleted.")
-
-def remove_temp_session_folder():
-    if os.path.exists(temp_path):
-        shutil.rmtree(temp_path)
-        print(f"Temporary session folder '{temp_path}' deleted.")
 
 def exists_audio(audio_name):
     audio_path = Path(temp_path / audio_name)
@@ -103,7 +98,7 @@ def save_temp_audio(audio_name, previous_audio_name=None):
 
 
 def load_episode_to_temp_folder(episode_name, game_id="fibbage_eay"):
-    episode_path = get_episode_path(game_id, episode_name)
+    episode_path = get_episode_path(episode_name, game_id)
     # Copy folder to .temp_session
     if not os.path.exists(episode_path):
         print(f"No episode folder found for '{episode_name}'.")
@@ -113,7 +108,7 @@ def load_episode_to_temp_folder(episode_name, game_id="fibbage_eay"):
 
 def read_episode_prompts(episode_name, game_id="fibbage_eay"):
     """Reads the prompts from the episode.json file in the specified episode folder."""
-    episode_path = get_episode_path(game_id, episode_name)
+    episode_path = get_episode_path(episode_name, game_id)
     episode_file_path = episode_path / "episode.json"
     
     if not os.path.exists(episode_file_path):
@@ -231,7 +226,7 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
             
             # Add audio file if needed
             if prompt.has_audio():
-                audio_path = episodes_path / episode.text() / prompt.audio
+                audio_path = get_episode_path(episode.text()) / prompt.audio
                 if os.path.exists(audio_path):
                     shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
                 else:
@@ -284,6 +279,5 @@ def restore_fibbage_4(lang):
 def get_episode_path(episode_name, game_id="fibbage_eay"):
     return episodes_path / game_id / episode_name
 
-def delete_episode_folder(episode_name, episode_path):
+def delete_path(episode_path):
     shutil.rmtree(episode_path)
-    print(f"Episode folder '{episode_name}' deleted.")
