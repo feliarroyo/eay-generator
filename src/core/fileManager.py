@@ -201,11 +201,11 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
     # Include base prompts files and data if requested
     if include_base_prompts:
         # Check backup is valid
-        if not backup_path or not os.path.exists(backup_path):
+        main_jet_path = Path(backup_path / base_folder_structure / fileName).with_suffix(".jet")
+        if not main_jet_path or not os.path.exists(main_jet_path):
             QMessageBox.critical(None, "Error", "Warning: Base game backup not found!")
             return False
         # Read base game main file from backup
-        main_jet_path = Path(backup_path / base_folder_structure / fileName).with_suffix(".jet")
         with open(main_jet_path, 'r', encoding='utf-8') as f:
             base_data = json.load(f)
         tmi_shortie["content"].extend(base_data["content"])
