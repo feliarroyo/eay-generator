@@ -283,3 +283,7 @@ def restore_fibbage_4(lang):
 
 def get_episode_path(episode_name, game_id="fibbage_eay"):
     return episodes_path / game_id / episode_name
+
+def delete_episode_folder(episode_name, episode_path):
+    shutil.rmtree(episode_path)
+    print(f"Episode folder '{episode_name}' deleted.")
