@@ -4,6 +4,8 @@ from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QListWidget, QMessag
 from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from core.assetsManager import change_app_language
 from core.models import PROGRAM_LANGUAGE_NAMES, PROGRAM_LANGUAGES
+from ui.constants import INVALID_CHARS, RESERVED_NAMES
+
 create_base_folder()  # Ensure the base folder exists
 
 class MainMenuWidget(QWidget):
@@ -71,11 +73,16 @@ class MainMenuWidget(QWidget):
         self.retranslate_ui()
         
     def validate_episode_name(self, name):
-        # For now, it only checks that it isn't empty or whitespace. When episode select is implemented, it must check that the name isn't already in use, and also typical file name restrictions
+        """Checks if the episode name is valid to begin a new episode."""
         episode_name = name.strip()
-        return len(episode_name) > 0 and (episode_name not in list_episode_folders())
+        if not episode_name or episode_name.endswith("."):
+            return False
+        if any(c in INVALID_CHARS for c in episode_name):
+            return False
+        return episode_name.split(".")[0].upper() not in RESERVED_NAMES and (episode_name.lower() not in [e.lower() for e in list_episode_folders()])
 
     def create_episode(self, episode_name):
+        episode_name = episode_name.strip()
         update_temp_episode_file(episode_name)
         self.episode_input.clear()
         self.parent_window.switch_to_editor(episode_name, [])
