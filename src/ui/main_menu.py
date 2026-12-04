@@ -1,5 +1,5 @@
 import os
-from core.fileManager import create_base_folder, get_user_data_path, update_temp_episode_file, list_episode_folders, load_episode_to_temp_folder, read_episode_prompts
+from core.fileManager import create_base_folder, get_user_data_path, update_temp_episode_file, list_episode_folders, load_episode_to_temp_folder, read_episode_prompts, get_episode_path
 from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from core.assetsManager import change_app_language
@@ -86,7 +86,7 @@ class MainMenuWidget(QWidget):
         
     def delete_episode(self, episode_name, game_id = "fibbage_eay"):
         
-        episode_path = get_user_data_path() / "episodes" / game_id / episode_name
+        episode_path = get_episode_path(episode_name, game_id)
         if os.path.exists(episode_path):
             reply = QMessageBox.question(
                 self,

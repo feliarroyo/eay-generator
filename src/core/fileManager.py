@@ -44,7 +44,7 @@ def update_temp_episode_file(episode_name, content=None):
     
 def copy_temp_files_on_episode_folder(episode_name, game_id="fibbage_eay"):
     """Copy the contents of the temporary session folder to the episode directory."""
-    original_path = episodes_path / game_id / episode_name
+    original_path = get_episode_path(game_id, episode_name)
     os.makedirs(original_path, exist_ok=True)
     backup_path = original_path.parent / (original_path.name + ".bak")
     
@@ -103,7 +103,7 @@ def save_temp_audio(audio_name, previous_audio_name=None):
 
 
 def load_episode_to_temp_folder(episode_name, game_id="fibbage_eay"):
-    episode_path = episodes_path / game_id / episode_name
+    episode_path = get_episode_path(game_id, episode_name)
     # Copy folder to .temp_session
     if not os.path.exists(episode_path):
         print(f"No episode folder found for '{episode_name}'.")
@@ -113,7 +113,7 @@ def load_episode_to_temp_folder(episode_name, game_id="fibbage_eay"):
 
 def read_episode_prompts(episode_name, game_id="fibbage_eay"):
     """Reads the prompts from the episode.json file in the specified episode folder."""
-    episode_path = episodes_path / game_id / episode_name
+    episode_path = get_episode_path(game_id, episode_name)
     episode_file_path = episode_path / "episode.json"
     
     if not os.path.exists(episode_file_path):
@@ -280,3 +280,6 @@ def restore_fibbage_4(lang):
     backup_game_path = backup_path / f"games/Fibbage4/content/{lang}"
     internal_name = "eayBlankie"
     return restore_base_game(game_content_path, backup_game_path, internal_name)
+
+def get_episode_path(episode_name, game_id="fibbage_eay"):
+    return episodes_path / game_id / episode_name
