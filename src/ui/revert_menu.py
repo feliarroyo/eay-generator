@@ -1,5 +1,5 @@
 from core.fileManager import get_linked_game_pack_path, restore_fibbage_3, restore_fibbage_4
-from core.models import LANGUAGE_NAMES, FIB4_LANGUAGES
+from core.models import get_game_targets
 from PySide6.QtWidgets import QComboBox, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 class RevertMenuWidget(QWidget):
     def __init__(self, parent_window):
@@ -10,10 +10,8 @@ class RevertMenuWidget(QWidget):
         revert_label = QLabel(self.tr("Choose the game pack you want to revert to its original state:"))
         layout.addWidget(revert_label)
         self.choose_revert_game_combobox = QComboBox()
-        self.choose_revert_game_combobox.addItem("Fibbage 3")
-        for lang in FIB4_LANGUAGES:
-            text = f"Fibbage 4 - {LANGUAGE_NAMES[FIB4_LANGUAGES.index(lang)]}"
-            self.choose_revert_game_combobox.addItem(text, lang)
+        for target in get_game_targets():
+            self.choose_revert_game_combobox.addItem(target.label, target)
         layout.addWidget(self.choose_revert_game_combobox)
         revert_changes_button = QPushButton(self.tr("Revert Changes"))
         revert_changes_button.setToolTip(self.tr("Reverts all changes made to the game pack by restoring the original files obtained from the backup."))
@@ -23,18 +21,13 @@ class RevertMenuWidget(QWidget):
         self.setLayout(layout)
     
     def revert_changes(self):
-        build_type = self.choose_revert_game_combobox.currentText()
-        if build_type == "Fibbage 3":
-            pack_number = 4
-        elif build_type.startswith("Fibbage 4"):
-            pack_number = 9
-        game_path = get_linked_game_pack_path(pack_number)
+        build_target = self.choose_revert_game_combobox.currentData()
+        game_path = get_linked_game_pack_path(build_target.pack_number)
         if game_path is not None:
-            if pack_number == 4:
+            if build_target.pack_number == 4:
                 success = restore_fibbage_3()
-            elif pack_number == 9:
-                lang = self.choose_revert_game_combobox.currentData()
-                success = restore_fibbage_4(lang)
+            elif build_target.pack_number == 9:
+                success = restore_fibbage_4(build_target.lang)
             else:
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Unsupported game pack number."))
                 return

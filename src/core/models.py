@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 from ui.constants import BLANK_SYMBOL, BLANK_SYMBOL_F4, PLAYER_SYMBOL, PLAYER_SYMBOL_F4
 
 PROGRAM_LANGUAGES = ["en", "fr", "de", "es", "it"]
@@ -14,6 +16,20 @@ def adjust_formatting(text):
     text = text.replace(PLAYER_SYMBOL, PLAYER_SYMBOL_F4).replace(BLANK_SYMBOL, BLANK_SYMBOL_F4)
     return text
 
+@dataclass(frozen=True)
+class GameTarget:
+    label: str          # Text shown on the application
+    pack_number: int    # Currently, either 4 or 9
+    lang: str | None
+
+def get_game_targets():
+    # Fibbage 3 support
+    targets = [GameTarget("Fibbage 3", 4, None)]
+    
+    # Fibbage 4 support (all languages)
+    for lang, name in zip(FIB4_LANGUAGES, LANGUAGE_NAMES):
+        targets.append(GameTarget(f"Fibbage 4 - {name}", 9, lang))
+    return targets
 
 class EAYPrompt:
     def __init__(self, personal_question, screen_question, audio, suggestions, x, us):

@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QLabel, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-from core.fileManager import generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack
-from core.models import LANGUAGE_NAMES, FIB4_LANGUAGES
+from core.fileManager import generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
+from core.models import get_game_targets
 from ui.revert_menu import RevertMenuWidget
 
 class BuildMenuWidget(QWidget):
@@ -38,10 +38,8 @@ class BuildMenuWidget(QWidget):
         choose_modding_game_label = QLabel(self.tr("Choose game to set prompts on:"))
         layout.addWidget(choose_modding_game_label)
         self.choose_modding_game_combobox = QComboBox()
-        self.choose_modding_game_combobox.addItem("Fibbage 3")
-        for lang in FIB4_LANGUAGES:
-            text = f"Fibbage 4 - {LANGUAGE_NAMES[FIB4_LANGUAGES.index(lang)]}"
-            self.choose_modding_game_combobox.addItem(text, lang)
+        for target in get_game_targets():
+            self.choose_modding_game_combobox.addItem(target.label, target)
         layout.addWidget(self.choose_modding_game_combobox)
 
         # Apply episode button
@@ -87,33 +85,27 @@ class BuildMenuWidget(QWidget):
         if not selected_episodes:
             QMessageBox.warning(self, self.tr("Warning"), self.tr("No episodes selected!"))
             return
-        build_type = self.choose_modding_game_combobox.currentText()
-        if build_type == "Fibbage 3":
-            pack_number = 4
-        elif build_type.startswith("Fibbage 4"):
-            pack_number = 9
-        game_path = get_linked_game_pack_path(pack_number)
+        build_target = self.choose_modding_game_combobox.currentData()
+        game_path = get_linked_game_pack_path(build_target.pack_number)
         if game_path is not None:
             self.build_episode(include_base_prompts, selected_episodes, game_path)
         else:
             QMessageBox.critical(self, self.tr("Error"), self.tr("No game pack linked for the selected game. Please link a game pack first."))
     
-    def build_episode(self, include_base_prompts, selected_episodes, build_path=None):
+    def build_episode(self, include_base_prompts, selected_episodes, build_path=app_build_path):
         if not selected_episodes:
             QMessageBox.warning(self, self.tr("Warning"), self.tr("No episodes selected!"))
             return
         # Generate the necessary files for the selected game.
-        build_type = self.choose_modding_game_combobox.currentText()
-        if build_type == "Fibbage 3":
-            success = generateFibbage3Files(selected_episodes, include_base_prompts) if build_path is None else generateFibbage3Files(selected_episodes, include_base_prompts, build_path)
-        elif build_type.startswith("Fibbage 4"):
-            lang = self.choose_modding_game_combobox.currentData()
-            success = generateFibbage4Files(selected_episodes, include_base_prompts, lang) if build_path is None else generateFibbage4Files(selected_episodes, include_base_prompts, lang, build_path)
-            
-        if success:
-            QMessageBox.information(self, self.tr("Success"), f"Files generated successfully for {build_type}.")
+        build_target = self.choose_modding_game_combobox.currentData()
+        if build_target.pack_number == 4:
+            success = generateFibbage3Files(selected_episodes, include_base_prompts, build_path)
         else:
-            QMessageBox.critical(self, self.tr("Error"), f"Build failed for {build_type}.")
+            success = generateFibbage4Files(selected_episodes, include_base_prompts, build_target.lang, build_path)
+        if success:
+            QMessageBox.information(self, self.tr("Success"), f"Files generated successfully for {build_target.label}.")
+        else:
+            QMessageBox.critical(self, self.tr("Error"), f"Build failed for {build_target.label}.")
     
     def open_revert_menu(self):
         self.revert_menu = RevertMenuWidget(self.parent_window)
