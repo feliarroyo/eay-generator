@@ -241,7 +241,7 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""
-    return generateFibbageFiles(selected_episodes, "games/Fibbage3/content/", fib3EAYTemplate, fib3EAYTemplate_Data, "tmiShortie", build_path, include_base_prompts)
+    return generateFibbageFiles(selected_episodes, "games/Fibbage3/content/", fib3EAYTemplate, fib3EAYTemplate_Data, "tmishortie", build_path, include_base_prompts)
 
 def generateFibbage4Files(selected_episodes, include_base_prompts=False, lang="en", build_path=app_build_path):
     """Generates the necessary files for Fibbage 4 based on the provided prompts."""
@@ -267,13 +267,13 @@ def restore_base_game(game_content_path: Path, backup_path: Path, internal_name)
 def restore_fibbage_3():
     game_content_path = Path(get_linked_game_pack_path(4)) / "games/Fibbage3/content"
     backup_game_path = backup_path / "games/Fibbage3/content"
-    internal_name = "tmiShortie"
+    internal_name = "tmishortie"
     return restore_base_game(game_content_path, backup_game_path, internal_name)
 
 def restore_fibbage_4(lang):
     game_content_path = Path(get_linked_game_pack_path(9)) / f"games/Fibbage4/content/{lang}"
     backup_game_path = backup_path / f"games/Fibbage4/content/{lang}"
-    internal_name = "eayBlankie"
+    internal_name = "eayblankie"
     return restore_base_game(game_content_path, backup_game_path, internal_name)
 
 def get_episode_path(episode_name, game_id="fibbage_eay"):

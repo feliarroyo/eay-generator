@@ -75,7 +75,7 @@ class CustomEpisode:
             "prompts": [p.get_prompt_data() for p in self.prompts]
         }
 
-# Fibbage 3 tmiShortie.jet:
+# Fibbage 3 tmishortie.jet:
 class fib3EAYTemplate:
     def __init__(self, prompts):
         self.episodeid = 1309
@@ -99,7 +99,7 @@ class fib3EAYTemplate:
         }
 
 
-# Fibbage 3 tmiShortie/<id>/data.jet:
+# Fibbage 3 tmishortie/<id>/data.jet:
 class fib3EAYTemplate_Data:
     def __init__(self, prompt):
         self.fields = [
@@ -148,7 +148,7 @@ class fib3EAYTemplate_Data:
         }
 
 
-# Fibbage 4 eayBlankie.jet:
+# Fibbage 4 eayblankie.jet:
 class fib4EAYTemplate:
     def __init__(self, prompts):
         self.content = [
@@ -175,7 +175,7 @@ class fib4EAYTemplate:
         }
 
 
-# Fibbage 4 eayBlankie/<id>/data.jet:
+# Fibbage 4 eayblankie/<id>/data.jet:
 class fib4EAYTemplate_Data:
     
     def __init__(self, prompt):
