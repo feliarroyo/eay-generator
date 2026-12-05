@@ -4,7 +4,7 @@ from PySide6.QtGui import QIcon, Qt
 from core.models import EAYPrompt
 from core.fileManager import choose_audio_file, save_temp_audio
 from core.assetsManager import get_internal_assets_path
-from core.constants import RECOMMENDED_SUGGESTIONS
+from core.constants import ASSET_WARNING, RECOMMENDED_SUGGESTIONS
 from ui.constants import BLANK_SYMBOL, PLAYER_SYMBOL
 
 class CustomDialog(QDialog):
@@ -145,7 +145,6 @@ class PromptFormWidget(QWidget):
         self.suggestions_label_header = QHBoxLayout()
         self.suggestions_label = QLabel()
         self.suggestions_label.setToolTip(self.tr("Dummy answers, used for Audience Lies in both games, as well as Jackbox Lies and Lie For Me button on Fibbage 4 only."))
-        ASSET_WARNING = "assets/exclamation.png"
         self.warning_icon = QLabel()
         icon = QIcon(str(get_internal_assets_path() / ASSET_WARNING))
         self.warning_icon.setPixmap(icon.pixmap(16, 16))
