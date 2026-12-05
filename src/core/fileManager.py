@@ -37,11 +37,8 @@ def update_temp_episode_file(episode_name, content=None):
     
     if content is None:
         content = CustomEpisode(episode_name, [])
-    # move_audio_to_episode_folder(temp_path, content)
-    # content.remove_temp_reference(temp_path)
-    # print(content)
-    # print(content.to_dict())
-    json.dump(content.to_dict(), open(temp_path / "episode.json", 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
+    with open(temp_path / "episode.json", 'w', encoding='utf-8') as f:
+        json.dump(content.to_dict(), f, ensure_ascii=False, indent=4)
     
 def copy_temp_files_on_episode_folder(episode_name, game_id="fibbage_eay"):
     """Copy the contents of the temporary session folder to the episode directory."""
