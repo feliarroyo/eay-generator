@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 from ui.constants import BLANK_SYMBOL, BLANK_SYMBOL_F4, PLAYER_SYMBOL, PLAYER_SYMBOL_F4
 
-PROGRAM_LANGUAGES = ["en", "fr", "de", "es", "it"]
-PROGRAM_LANGUAGE_NAMES = ["English", "Français - currently unimplemented", "Deutsch", "Español", "Italiano - currently unimplemented"]
+PROGRAM_LANGUAGES = ["en", "es"]
+PROGRAM_LANGUAGE_NAMES = ["English", "Español"]
 FIB4_LANGUAGES = ["en", "fr", "de", "es", "es-XL", "it"]
 LANGUAGE_NAMES = ["English", "Français", "Deutsch", "Español (España)", "Español (América Latina)", "Italiano"]
 
