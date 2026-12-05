@@ -1,6 +1,6 @@
 from pathlib import Path
 import sys
-from PySide6.QtCore import QLocale, QSettings, QTranslator
+from PySide6.QtCore import QLibraryInfo, QLocale, QSettings, QTranslator
 
 from core.models import PROGRAM_LANGUAGES
 
@@ -32,8 +32,10 @@ def change_app_language(app, lang_code: str):
     """Loads a new .qm file and installs it globally."""
     if not hasattr(app, "active_translator"):
         app.active_translator = QTranslator()
+        app.qt_translator = QTranslator()
     else:
         app.removeTranslator(app.active_translator)
+        app.removeTranslator(app.qt_translator)
 
     # Save preference regardless of language chosen
     settings = QSettings("EAYModding", "EAYGenerator")
@@ -42,6 +44,11 @@ def change_app_language(app, lang_code: str):
     # English is the hardcoded fallback UI language
     if lang_code == "en":
         return
+
+    # Qt Strings: (Yes / No / Cancel)
+    qt_translations = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if app.qt_translator.load(f"qtbase_{lang_code}", qt_translations):
+        app.installTranslator(app.qt_translator)
 
     # Locate the .qm file inside the bundled translations folder
     qm_path = get_internal_assets_path() / "translations" / f"{lang_code}.qm"
