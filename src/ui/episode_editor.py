@@ -37,11 +37,11 @@ class EpisodeEditWidget(QWidget):
         self.clear_editor()
         self.parent_window.switch_to_menu()
 
-    def load_episode(self, episode_name, prompts=[]):
+    def load_episode(self, episode_name, prompts=None):
         self.episode_name = episode_name
         self.episode_label.setText(self.tr("Episode: ") + episode_name)
         self.prompt_table.set_prompts_on_table(prompts)
-        self.prompts = prompts
+        self.prompts = prompts if prompts is not None else []
 
     def add_prompt_at_the_end(self):
         prompt = self.prompt_form.get_current_prompt()

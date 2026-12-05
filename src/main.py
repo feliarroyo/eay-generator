@@ -16,8 +16,7 @@ class EditorWindow(QMainWindow):
         self.episode_editor = EpisodeEditWidget(self)
         self.setCentralWidget(self.episode_editor)
 
-    def load_episode_data(self, episode_name, prompts=[]):
-        print(f"Loading episode data for '{episode_name}' with {len(prompts)} prompts.")
+    def load_episode_data(self, episode_name, prompts=None):
         self.episode_editor.load_episode(episode_name, prompts)
         self.setWindowTitle(self.tr("EAY Generator - Episode: ") + episode_name)
 
@@ -60,7 +59,7 @@ class MainMenuWindow(QMainWindow):
         self.main_menu = MainMenuWidget(self)
         self.setCentralWidget(self.main_menu)
     
-    def switch_to_editor(self, episode_name=None, prompts=[]):
+    def switch_to_editor(self, episode_name=None, prompts=None):
         self.editor_window = EditorWindow(self)
         self.editor_window.load_episode_data(episode_name, prompts)
         self.editor_window.show()
