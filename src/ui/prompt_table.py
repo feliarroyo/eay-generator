@@ -1,5 +1,8 @@
 from PySide6.QtWidgets import QPushButton, QTableWidget, QTableWidgetItem
 from PySide6 import QtCore
+from PySide6.QtGui import QIcon
+from core.constants import ASSET_WARNING, RECOMMENDED_SUGGESTIONS
+from core.assetsManager import get_internal_assets_path
 from ui.prompt_editor import PromptEditor
 
 class PromptTable(QTableWidget):
@@ -58,6 +61,10 @@ class PromptTable(QTableWidget):
         item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
         self.setItem(row_position, 2, item)
         item = QTableWidgetItem(", ".join(prompt.suggestions[i] for i in range(len(prompt.suggestions))))
+        warning_icon = QIcon(str(get_internal_assets_path() / ASSET_WARNING))
+        if len(prompt.suggestions) < RECOMMENDED_SUGGESTIONS:
+            item.setIcon(warning_icon)
+            item.setToolTip(self.tr("Less suggestions than recommended. Will use filler suggestions on build."))
         item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
         self.setItem(row_position, 3, item)
         item = QTableWidgetItem(self.tr("Yes") if prompt.x else self.tr("No"))
