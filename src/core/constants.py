@@ -8,5 +8,14 @@ ASSET_WARNING = "assets/exclamation.png"
 
 # Validation constants
 RECOMMENDED_SUGGESTIONS = 7
-MAX_PLAYERS = 8
 RECOMMENDED_PROMPTS = 8
+
+FILLER_SUGGESTIONS = [
+    "I don't know",
+    "I have no idea",
+    "I'm not sure",
+    "I can't say",
+    "No clue",
+    "Not a clue",
+    "I give up",
+]

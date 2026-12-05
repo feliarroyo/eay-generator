@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH
-from core.exceptions import BaseBackupNotFoundError
+from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, FILLER_SUGGESTIONS
+from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
+from core.validation import pad_suggestions, validate_prompt_count
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -188,18 +189,28 @@ def backupFibbage4(path):
 
 def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
     """Generates the proper files for Enough About You games."""
-    # Empty build folder if building on app folder
-    if os.path.exists(build_path) and build_path == app_build_path:
-        shutil.rmtree(build_path)
-    # Create root directory for the files
-    target_path = Path(build_path) / base_folder_structure
-    os.makedirs(target_path, exist_ok=True)
     
     # Read episode prompts from the selected episodes and create a shortie element
     episode_prompts = []
     for episode in selected_episodes:
-        episode_prompts.extend(read_episode_prompts(episode.text()))
+        prompts = read_episode_prompts(episode.text())
+        for prompt in prompts: # Pad suggestions to avoid softlocks
+            prompt.suggestions = pad_suggestions(prompt.suggestions, FILLER_SUGGESTIONS)
+        episode_prompts.extend(prompts)
+    
+    # if not using base prompts, check that there are enough to prevent softlocks
+    if not include_base_prompts and not validate_prompt_count(episode_prompts):
+        raise NotEnoughPromptsError()
+    
     tmi_shortie = shortieFileType(episode_prompts).to_dict()
+    
+    # Empty build folder if building on app folder
+    if os.path.exists(build_path) and build_path == app_build_path:
+        shutil.rmtree(build_path)
+        
+    # Create root directory for the files
+    target_path = Path(build_path) / base_folder_structure
+    os.makedirs(target_path, exist_ok=True)
     
     # Include base prompts files and data if requested
     if include_base_prompts:
