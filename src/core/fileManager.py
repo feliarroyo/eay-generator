@@ -190,19 +190,21 @@ def backupFibbage4(path):
 def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
     """Generates the proper files for Enough About You games."""
     
+    episode_prompts = [] # (episode_name, prompt) pair, as the name is needed to locate audio files
+    
     # Read episode prompts from the selected episodes and create a shortie element
-    episode_prompts = []
     for episode in selected_episodes:
         prompts = read_episode_prompts(episode.text())
-        for prompt in prompts: # Pad suggestions to avoid softlocks
-            prompt.suggestions = pad_suggestions(prompt.suggestions, FILLER_SUGGESTIONS)
-        episode_prompts.extend(prompts)
-    
+        for prompt in prompts:
+            prompt.suggestions = pad_suggestions(prompt.suggestions, FILLER_SUGGESTIONS) # Pad suggestions to avoid softlocks
+            episode_prompts.append((episode.text(), prompt))
+    prompts = [prompt for _, prompt in episode_prompts]
+
     # if not using base prompts, check that there are enough to prevent softlocks
-    if not include_base_prompts and not validate_prompt_count(episode_prompts):
+    if not include_base_prompts and not validate_prompt_count(prompts):
         raise NotEnoughPromptsError()
-    
-    tmi_shortie = shortieFileType(episode_prompts).to_dict()
+
+    tmi_shortie = shortieFileType(prompts).to_dict()
     
     # Empty build folder if building on app folder
     if os.path.exists(build_path) and build_path == app_build_path:
@@ -229,25 +231,22 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
         json.dump(tmi_shortie, f, ensure_ascii=False, indent=4)
     
     # Create folders for each prompt, with their data.jet file and audio file if applicable
-    prompt_index = 0
-    for episode in selected_episodes:
-        for prompt in read_episode_prompts(episode.text()):
-            # Create a folder for each prompt
-            prompt_data = dataFileType(prompt)
-            prompt_path = target_path / fileName / str(prompt_index)
-            os.makedirs(prompt_path, exist_ok=True)
-            
-            # Add audio file if needed
-            if prompt.has_audio():
-                audio_path = get_episode_path(episode.text()) / prompt.audio
-                if os.path.exists(audio_path):
-                    shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
-            
-            # Create data.jet file
-            data_jet_path = prompt_path / "data.jet"
-            with open(data_jet_path, 'w', encoding='utf-8') as f:
-                json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
-            prompt_index += 1
+    for prompt_index, (episode_name, prompt) in enumerate(episode_prompts):
+        # Create a folder for each prompt
+        prompt_data = dataFileType(prompt)
+        prompt_path = target_path / fileName / str(prompt_index)
+        os.makedirs(prompt_path, exist_ok=True)
+
+        # Add audio file if needed
+        if prompt.has_audio():
+            audio_path = get_episode_path(episode_name) / prompt.audio
+            if os.path.exists(audio_path):
+                shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
+
+        # Create data.jet file
+        data_jet_path = prompt_path / "data.jet"
+        with open(data_jet_path, 'w', encoding='utf-8') as f:
+            json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""
