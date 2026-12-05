@@ -10,7 +10,7 @@ class CustomDialog(QDialog):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Error: Invalid Prompt")
+        self.setWindowTitle(self.tr("Error: Invalid Prompt"))
 
         QBtn = QDialogButtonBox.Ok
 
@@ -18,7 +18,7 @@ class CustomDialog(QDialog):
         self.buttonBox.accepted.connect(self.accept)
 
         layout = QVBoxLayout()
-        message = QLabel("The prompt is missing required fields or has no suggestions.")
+        message = QLabel(self.tr("The prompt is missing required fields or has no suggestions."))
         layout.addWidget(message)
         layout.addWidget(self.buttonBox)
         self.setLayout(layout)

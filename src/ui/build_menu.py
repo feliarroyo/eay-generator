@@ -69,7 +69,7 @@ class BuildMenuWidget(QWidget):
         if pack_path:
             pack_number = registerPack(pack_path)
             if pack_number:
-                QMessageBox.information(self, self.tr("Success"), self.tr(f"Pack {pack_number} has been successfully detected."))
+                QMessageBox.information(self, self.tr("Success"), self.tr("Pack {0} has been successfully detected.").format(pack_number))
                 self.evaluate_link_status()
             else:
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Invalid game pack directory selected."))
@@ -77,7 +77,7 @@ class BuildMenuWidget(QWidget):
     def evaluate_link_status(self):
         pack4_linked = self.tr("Linked") if is_pack_linked(4) else self.tr("Not Linked")
         pack9_linked = self.tr("Linked") if is_pack_linked(9) else self.tr("Not Linked")
-        self.link_game_list.setText(self.tr(f"Pack 4 (Fibbage 3): {pack4_linked}\nPack 9 (Fibbage 4): {pack9_linked}"))
+        self.link_game_list.setText(self.tr(f"Pack 4 (Fibbage 3): {0}\nPack 9 (Fibbage 4): {1}".format(pack4_linked, pack9_linked)))
         self.update_build_buttons()
 
     def build_and_apply_episode(self, include_base_prompts, selected_episodes):
@@ -102,9 +102,9 @@ class BuildMenuWidget(QWidget):
         else:
             success = generateFibbage4Files(selected_episodes, include_base_prompts, build_target.lang, build_path)
         if success:
-            QMessageBox.information(self, self.tr("Success"), f"Files generated successfully for {build_target.label}.")
+            QMessageBox.information(self, self.tr("Success"), self.tr("Files generated successfully for {0}.").format(build_target.label))
         else:
-            QMessageBox.critical(self, self.tr("Error"), f"Build failed for {build_target.label}.")
+            QMessageBox.critical(self, self.tr("Error"), self.tr("Build failed for {0}.").format(build_target.label))
     
     def open_revert_menu(self):
         self.revert_menu = RevertMenuWidget(self.parent_window)
