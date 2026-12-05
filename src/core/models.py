@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from src.core.constants import MIN_SUGGESTIONS
 from ui.constants import BLANK_SYMBOL, BLANK_SYMBOL_F4, PLAYER_SYMBOL, PLAYER_SYMBOL_F4
 
 PROGRAM_LANGUAGES = ["en", "es"]
@@ -58,7 +59,7 @@ class EAYPrompt:
     def is_valid_prompt(self):
         if self.personal_question.strip() == "" or self.screen_question.strip() == "":
             return False
-        if len(self.suggestions) < 1: # could need more, requires testing
+        if len(self.suggestions) < MIN_SUGGESTIONS:
             return False
         return True
 
