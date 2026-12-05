@@ -4,7 +4,7 @@ from PySide6.QtGui import QIcon, Qt
 from core.models import EAYPrompt
 from core.fileManager import choose_audio_file, save_temp_audio
 from core.assetsManager import get_internal_assets_path
-from core.constants import ASSET_WARNING, RECOMMENDED_SUGGESTIONS
+from core.constants import ASSET_WARNING, EAY_RECOMMENDED_SUGGESTIONS
 from ui.constants import BLANK_SYMBOL, PLAYER_SYMBOL
 
 class CustomDialog(QDialog):
@@ -88,7 +88,7 @@ class PromptFormWidget(QWidget):
 
     def update_suggestion_count(self):
         count = self.suggestions_list.count()
-        self.warning_icon.setVisible(count < RECOMMENDED_SUGGESTIONS)
+        self.warning_icon.setVisible(count < EAY_RECOMMENDED_SUGGESTIONS)
         self.suggestions_label.setText(self.tr("Suggestions ({0})").format(count))
     
     def remove_suggestion(self):
@@ -148,7 +148,7 @@ class PromptFormWidget(QWidget):
         self.warning_icon = QLabel()
         icon = QIcon(str(get_internal_assets_path() / ASSET_WARNING))
         self.warning_icon.setPixmap(icon.pixmap(16, 16))
-        self.warning_icon.setToolTip(self.tr("The recommended number of suggestions is {0},\nas having fewer can cause softlocks in certain scenarios.\nBecause of this, placeholder suggestions will be added\nwhen building with fewer than the recommended amount.").format(RECOMMENDED_SUGGESTIONS))
+        self.warning_icon.setToolTip(self.tr("The recommended number of suggestions is {0},\nas having fewer can cause softlocks in certain scenarios.\nBecause of this, placeholder suggestions will be added\nwhen building with fewer than the recommended amount.").format(EAY_RECOMMENDED_SUGGESTIONS))
         self.suggestions_label_header.addWidget(self.suggestions_label)
         self.suggestions_label_header.addWidget(self.warning_icon)
         self.suggestions_label_header.addStretch(1)

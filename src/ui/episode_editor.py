@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPushButton, QVB
 
 from core.models import CustomEpisode
 from core.fileManager import copy_temp_files_on_episode_folder, remove_audio, remove_unused_audio, update_temp_episode_file, delete_temp_folder
-from core.constants import RECOMMENDED_PROMPTS
+from core.constants import EAY_RECOMMENDED_PROMPTS
 from ui.prompt_form import PromptFormWidget
 from ui.prompt_table import PromptTable
 
@@ -35,7 +35,7 @@ class EpisodeEditWidget(QWidget):
                 self.save_episode()
             elif reply == QMessageBox.Cancel:
                 return  # Do not return to the main menu if the user cancels
-        if (len(self.prompts) < RECOMMENDED_PROMPTS):
+        if (len(self.prompts) < EAY_RECOMMENDED_PROMPTS):
             warning = QMessageBox.warning(
                 self,
                 self.tr("Warning: Low Prompt Count"),
