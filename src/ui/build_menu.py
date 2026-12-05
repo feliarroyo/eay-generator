@@ -14,14 +14,12 @@ class BuildMenuWidget(QWidget):
         # Checkboxes for episode
         episode_label = QLabel(self.tr("Select episodes to include:"))
         layout.addWidget(episode_label)
-        episode_checkboxes = [ ]
-        episode_display = QListWidget()
-        episode_display.setFixedHeight(100)
-        episode_display.setSelectionMode(QListWidget.MultiSelection)
+        self.episode_display = QListWidget()
+        self.episode_display.setFixedHeight(100)
+        self.episode_display.setSelectionMode(QListWidget.MultiSelection)
         for episode in list_episode_folders():
-            episode_display.addItem(episode)
-            episode_checkboxes.append(episode)
-        layout.addWidget(episode_display)
+            self.episode_display.addItem(episode)
+        layout.addWidget(self.episode_display)
         base_prompt_checkbox = QCheckBox(self.tr("Include base game prompts"))
         layout.addWidget(base_prompt_checkbox)
         
@@ -40,23 +38,23 @@ class BuildMenuWidget(QWidget):
         self.choose_modding_game_combobox = QComboBox()
         for target in get_game_targets():
             self.choose_modding_game_combobox.addItem(target.label, target)
+        self.choose_modding_game_combobox.currentIndexChanged.connect(lambda: self.update_build_buttons())
         layout.addWidget(self.choose_modding_game_combobox)
 
         # Apply episode button
-        generate_build_button = QPushButton(self.tr("Generate Files On Build Folder"))
-        generate_build_button.setEnabled(False)
-        generate_build_button.setToolTip(self.tr("Generates the necessary files for the selected game in the build folder. You can then manually copy them to the game pack."))
-        generate_build_button.clicked.connect(lambda: self.build_episode(base_prompt_checkbox.isChecked(), episode_display.selectedItems()))
-        generate_and_install_button = QPushButton(self.tr("Generate And Install On Game Pack"))
-        generate_and_install_button.setEnabled(False)
-        generate_and_install_button.setToolTip(self.tr("Generates the necessary files for the selected game and installs them directly into the linked game pack."))
-        generate_and_install_button.clicked.connect(lambda: self.build_and_apply_episode(base_prompt_checkbox.isChecked(), episode_display.selectedItems()))
-        episode_display.itemSelectionChanged.connect(lambda: generate_build_button.setEnabled(len(episode_display.selectedItems()) > 0))
-        episode_display.itemSelectionChanged.connect(lambda: generate_and_install_button.setEnabled(len(episode_display.selectedItems()) > 0)) # TO-DO: Also has to check if game pack was linked
+        self.generate_build_button = QPushButton(self.tr("Generate Files On Build Folder"))
+        self.generate_build_button.setEnabled(False)
+        self.generate_build_button.setToolTip(self.tr("Generates the necessary files for the selected game in the build folder. You can then manually copy them to the game pack."))
+        self.generate_build_button.clicked.connect(lambda: self.build_episode(base_prompt_checkbox.isChecked(), self.episode_display.selectedItems()))
+        self.generate_and_install_button = QPushButton(self.tr("Generate And Install On Game Pack"))
+        self.generate_and_install_button.setEnabled(False)
+        self.generate_and_install_button.setToolTip(self.tr("Generates the necessary files for the selected game and installs them directly into the linked game pack."))
+        self.generate_and_install_button.clicked.connect(lambda: self.build_and_apply_episode(base_prompt_checkbox.isChecked(), self.episode_display.selectedItems()))
+        self.episode_display.itemSelectionChanged.connect(lambda: self.update_build_buttons())
         
         
-        layout.addWidget(generate_build_button)
-        layout.addWidget(generate_and_install_button)
+        layout.addWidget(self.generate_build_button)
+        layout.addWidget(self.generate_and_install_button)
         revert_changes_button = QPushButton(self.tr("Revert Changes"))
         revert_changes_button.setToolTip(self.tr("Reverts all changes made to the game pack by restoring the original files obtained from the backup."))
         revert_changes_button.clicked.connect(self.open_revert_menu)
@@ -80,6 +78,7 @@ class BuildMenuWidget(QWidget):
         pack4_linked = self.tr("Linked") if is_pack_linked(4) else self.tr("Not Linked")
         pack9_linked = self.tr("Linked") if is_pack_linked(9) else self.tr("Not Linked")
         self.link_game_list.setText(self.tr(f"Pack 4 (Fibbage 3): {pack4_linked}\nPack 9 (Fibbage 4): {pack9_linked}"))
+        self.update_build_buttons()
 
     def build_and_apply_episode(self, include_base_prompts, selected_episodes):
         if not selected_episodes:
@@ -112,3 +111,12 @@ class BuildMenuWidget(QWidget):
         self.revert_menu.show()
         self.setEnabled(False)
         self.revert_menu.closeEvent = lambda event: self.setEnabled(True)
+        
+    def is_selected_pack_linked(self):
+        """Returns true if the currently selected game path has been linked."""
+        return is_pack_linked(self.choose_modding_game_combobox.currentData().pack_number)
+    
+    def update_build_buttons(self):
+        has_episodes = len(self.episode_display.selectedItems()) > 0
+        self.generate_build_button.setEnabled(has_episodes)
+        self.generate_and_install_button.setEnabled(has_episodes and self.is_selected_pack_linked())
