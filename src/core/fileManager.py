@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, FILLER_SUGGESTIONS
+from core.constants import EARWAX_AUDIOFILE, EARWAX_FOLDERPATH, EARWAX_PROMPTFILE, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, EAY_FILLER_SUGGESTIONS
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
 from core.validation import pad_suggestions, validate_prompt_count
 
@@ -123,12 +123,16 @@ def read_episode_prompts(episode_name, game_id="fibbage_eay"):
     return prompts
 
 def checkPackDirectory(path):
-    """Checks if the provided path is a valid game pack directory for either Pack 4 or Pack 9."""
+    """Checks if the provided path is a valid game pack directory for either Pack 2, Pack 4 or Pack 9."""
+    # PACK 2
+    jpp2_path = Path(path) / "./games/Earwax/content"
     # PACK 4
     jpp4_path = Path(path) / "./games/Fibbage3/content"
     # PACK 9
     jpp9_path = Path(path) / "./games/Fibbage4/content"
     
+    if jpp2_path.is_dir():
+        return 2
     if jpp4_path.is_dir():
         return 4
     if jpp9_path.is_dir():
@@ -147,6 +151,8 @@ def registerPack(path):
         f.write(path)
     
     # Create a backup of the game contents.
+    if pack_number == 2:
+        backupEarwax(path)
     if pack_number == 4:
         backupFibbage3(path)
     if pack_number == 9:
@@ -168,7 +174,7 @@ def is_pack_linked(pack_number):
     pack_path = get_linked_game_pack_path(pack_number)
     return pack_path is not None
 
-def backupFibbage(path, folder_path, file_with_extension):
+def backupJetFiles(path, folder_path, file_with_extension):
     """"Backups the contents of the path passed to the function."""
     jet = Path(path) / folder_path / file_with_extension
     game_backup_path = Path(backup_path) / folder_path
@@ -178,14 +184,19 @@ def backupFibbage(path, folder_path, file_with_extension):
     os.makedirs(game_backup_path, exist_ok=True)
     shutil.copy2(jet, backup_file)
 
+def backupEarwax(path):
+    """Backups the contents of the path passed to the function, which should be the Earwax game pack directory."""
+    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAX_AUDIOFILE)
+    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAX_PROMPTFILE)
+
 def backupFibbage3(path):
     """Backups the contents of the path passed to the function, which should be the Fibbage 3 game pack directory."""
-    backupFibbage(path, FIB3_FOLDERPATH, FIB3_FILE_WITH_EXTENSION)
+    backupJetFiles(path, FIB3_FOLDERPATH, FIB3_FILE_WITH_EXTENSION)
 
 def backupFibbage4(path):
     """Backups the contents of the path passed to the function, which should be the Fibbage 4 game pack directory."""
     for lang in FIB4_LANGUAGES:
-        backupFibbage(path, Path(FIB4_FOLDERPATH) / lang, FIB4_FILE_WITH_EXTENSION)
+        backupJetFiles(path, Path(FIB4_FOLDERPATH) / lang, FIB4_FILE_WITH_EXTENSION)
 
 def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
     """Generates the proper files for Enough About You games."""
@@ -196,7 +207,7 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
     for episode in selected_episodes:
         prompts = read_episode_prompts(episode.text())
         for prompt in prompts:
-            prompt.suggestions = pad_suggestions(prompt.suggestions, FILLER_SUGGESTIONS) # Pad suggestions to avoid softlocks
+            prompt.suggestions = pad_suggestions(prompt.suggestions, EAY_FILLER_SUGGESTIONS) # Pad suggestions to avoid softlocks
             episode_prompts.append((episode.text(), prompt))
     prompts = [prompt for _, prompt in episode_prompts]
 
@@ -247,6 +258,9 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
         data_jet_path = prompt_path / "data.jet"
         with open(data_jet_path, 'w', encoding='utf-8') as f:
             json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
+
+def generateEarwaxFiles():
+    pass
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""
