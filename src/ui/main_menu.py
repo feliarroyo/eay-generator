@@ -106,8 +106,6 @@ class MainMenuWidget(QWidget):
                 self.update_folder_display()
             else:
                 return  # Do not return to the main menu if the user cancels
-        else:
-            print(f"Episode folder '{episode_name}' does not exist.")
     
     def update_folder_display(self):
         self.folder_display.clear()
