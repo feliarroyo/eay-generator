@@ -1,0 +1,2 @@
+class BaseBackupNotFoundError(Exception):
+    pass

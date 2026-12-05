@@ -1,13 +1,14 @@
 import json
 import os
 import shutil
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog
 import uuid
 import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
 from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH
+from core.exceptions import BaseBackupNotFoundError
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -204,9 +205,8 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
     if include_base_prompts:
         # Check backup is valid
         main_jet_path = Path(backup_path / base_folder_structure / fileName).with_suffix(".jet")
-        if not main_jet_path or not os.path.exists(main_jet_path):
-            QMessageBox.critical(None, "Error", "Warning: Base game backup not found!")
-            return False
+        if not main_jet_path.exists():
+            raise BaseBackupNotFoundError(main_jet_path)
         # Read base game main file from backup
         with open(main_jet_path, 'r', encoding='utf-8') as f:
             base_data = json.load(f)
@@ -231,15 +231,12 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
                 audio_path = get_episode_path(episode.text()) / prompt.audio
                 if os.path.exists(audio_path):
                     shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
-                else:
-                    QMessageBox.warning(None, "Warning", f"Audio file for prompt '{prompt.personal_question}' not found.")
             
             # Create data.jet file
             data_jet_path = prompt_path / "data.jet"
             with open(data_jet_path, 'w', encoding='utf-8') as f:
                 json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
             prompt_index += 1
-    return True
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""
