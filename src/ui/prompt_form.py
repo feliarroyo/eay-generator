@@ -152,6 +152,7 @@ class PromptFormWidget(QWidget):
         self.warning_icon.setToolTip(self.tr("The recommended number of suggestions is {0},\nas having fewer can cause softlocks in certain scenarios.\nBecause of this, placeholder suggestions will be added\nwhen building with fewer than the recommended amount.").format(RECOMMENDED_SUGGESTIONS))
         self.suggestions_label_header.addWidget(self.suggestions_label)
         self.suggestions_label_header.addWidget(self.warning_icon)
+        self.suggestions_label_header.addStretch(1)
         self.us_checkbox = QCheckBox(self.tr("Mark as U.S.-Centric Prompt"))
         self.us_checkbox.setToolTip(self.tr("Check this box if the prompt is specific to U.S. culture, and should be removed when playing using the U.S. filter in compatible games."))
         self.x_checkbox = QCheckBox(self.tr("Mark as Not Family-Friendly Prompt"))
