@@ -3,7 +3,7 @@ from core.fileManager import create_base_folder, get_user_data_path, update_temp
 from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from core.assetsManager import change_app_language
-from core.models import PROGRAM_LANGUAGE_NAMES, PROGRAM_LANGUAGES
+from core.models import PROGRAM_LANGUAGE_NAMES, PROGRAM_LANGUAGES, SUPPORTED_GAMES_ID, SUPPORTED_GAMES_NAMES
 from ui.constants import INVALID_CHARS, RESERVED_NAMES
 
 create_base_folder()  # Ensure the base folder exists
@@ -26,9 +26,6 @@ class MainMenuWidget(QWidget):
         self.language_combobox.currentIndexChanged.connect(lambda index: self.change_language(self.language_combobox.itemData(index)))
         
         layout.addWidget(self.language_combobox)
-        # self.toggle_lang_button = QPushButton(self.tr("Cambiar idioma a español"))
-        # self.toggle_lang_button.clicked.connect(lambda: self.toggle_language())
-        # layout.addWidget(self.toggle_lang_button)
         self.episode_label = QLabel(self.tr("Episode Name"))
         layout.addWidget(self.episode_label)
         self.episode_input = QLineEdit()
@@ -39,6 +36,16 @@ class MainMenuWidget(QWidget):
         self.new_episode_button.clicked.connect(lambda: self.create_episode(self.episode_input.text()))
         self.new_episode_button.setEnabled(False)  # Disable the button by default
         layout.addWidget(self.new_episode_button)
+        
+        self.game_label = QLabel(self.tr("Select Game"))
+        layout.addWidget(self.game_label)
+        self.game_combobox = QComboBox()
+        for index, id in enumerate(SUPPORTED_GAMES_ID):
+            text = SUPPORTED_GAMES_NAMES[index]
+            self.game_combobox.addItem(text, id)
+        self.game_combobox.setCurrentIndex(SUPPORTED_GAMES_ID.index(settings.value("game", "fibbage_eay")))
+        self.game_combobox.currentIndexChanged.connect(lambda index: self.change_game(self.game_combobox.itemData(index)))
+        layout.addWidget(self.game_combobox)
 
         self.edit_episode_button = QPushButton(self.tr("Edit Selected Episode"))
         self.edit_episode_button.clicked.connect(lambda: self.load_episode(self.folder_display.currentItem().text()))
@@ -109,7 +116,7 @@ class MainMenuWidget(QWidget):
     
     def update_folder_display(self):
         self.folder_display.clear()
-        self.folder_display.addItems(list_episode_folders())
+        self.folder_display.addItems(list_episode_folders(self.game_combobox.currentData()))
     
     def update_buttons(self, current):
         value = current is not None        
@@ -137,3 +144,9 @@ class MainMenuWidget(QWidget):
             
         # Always call the parent class's changeEvent so PySide doesn't break!
         super().changeEvent(event)
+
+    def change_game(self, game_id):
+        """Change the selected game in the main menu."""
+        settings = QSettings("EAYModding", "EAYGenerator")
+        settings.setValue("game", game_id)
+        self.update_folder_display()
