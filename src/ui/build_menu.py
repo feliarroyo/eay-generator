@@ -62,6 +62,10 @@ class BuildMenuWidget(QWidget):
         self.revert_menu = None
         layout.addWidget(revert_changes_button)
 
+        return_to_main_menu_button = QPushButton(self.tr("Return to Main Menu"))
+        return_to_main_menu_button.setToolTip(self.tr("Returns to the main menu of the application."))
+        return_to_main_menu_button.clicked.connect(lambda: self.parent_window.close())
+        layout.addWidget(return_to_main_menu_button)
         self.setLayout(layout)
         
     def link_game_pack(self):

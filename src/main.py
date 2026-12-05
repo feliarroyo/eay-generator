@@ -42,7 +42,7 @@ class BuildMenuWindow(QMainWindow):
 
     def switch_to_menu(self):
         self.main_menu_window.show()
-        self.close()
+        self.hide()
     
     def closeEvent(self, event: QCloseEvent):
         """Intercepts window close requests and returns to the main menu."""
