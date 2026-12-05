@@ -35,6 +35,7 @@ class PromptFormWidget_ForEditor(PromptFormWidget):
         self.suggestions_list.clear()
         for suggestion in prompt.suggestions:
             self.suggestions_list.addItem(suggestion)
+        self.update_suggestion_count()
         self.us_checkbox.setChecked(prompt.us)
         self.x_checkbox.setChecked(prompt.x)
         
