@@ -23,8 +23,11 @@ class GameTarget:
     lang: str | None
 
 def get_game_targets():
+    # Earwax support
+    targets = [GameTarget("Earwax", 2, None)]
+    
     # Fibbage 3 support
-    targets = [GameTarget("Fibbage 3", 4, None)]
+    targets.append(GameTarget("Fibbage 3", 4, None))
     
     # Fibbage 4 support (all languages)
     for lang, name in zip(FIB4_LANGUAGES, LANGUAGE_NAMES):
