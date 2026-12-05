@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH
-from core.exceptions import BaseBackupNotFoundError
+from core.constants import FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, FILLER_SUGGESTIONS
+from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
+from core.validation import pad_suggestions, validate_prompt_count
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -188,18 +189,30 @@ def backupFibbage4(path):
 
 def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
     """Generates the proper files for Enough About You games."""
+    
+    episode_prompts = [] # (episode_name, prompt) pair, as the name is needed to locate audio files
+    
+    # Read episode prompts from the selected episodes and create a shortie element
+    for episode in selected_episodes:
+        prompts = read_episode_prompts(episode.text())
+        for prompt in prompts:
+            prompt.suggestions = pad_suggestions(prompt.suggestions, FILLER_SUGGESTIONS) # Pad suggestions to avoid softlocks
+            episode_prompts.append((episode.text(), prompt))
+    prompts = [prompt for _, prompt in episode_prompts]
+
+    # if not using base prompts, check that there are enough to prevent softlocks
+    if not include_base_prompts and not validate_prompt_count(prompts):
+        raise NotEnoughPromptsError()
+
+    tmi_shortie = shortieFileType(prompts).to_dict()
+    
     # Empty build folder if building on app folder
     if os.path.exists(build_path) and build_path == app_build_path:
         shutil.rmtree(build_path)
+        
     # Create root directory for the files
     target_path = Path(build_path) / base_folder_structure
     os.makedirs(target_path, exist_ok=True)
-    
-    # Read episode prompts from the selected episodes and create a shortie element
-    episode_prompts = []
-    for episode in selected_episodes:
-        episode_prompts.extend(read_episode_prompts(episode.text()))
-    tmi_shortie = shortieFileType(episode_prompts).to_dict()
     
     # Include base prompts files and data if requested
     if include_base_prompts:
@@ -218,25 +231,22 @@ def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileTy
         json.dump(tmi_shortie, f, ensure_ascii=False, indent=4)
     
     # Create folders for each prompt, with their data.jet file and audio file if applicable
-    prompt_index = 0
-    for episode in selected_episodes:
-        for prompt in read_episode_prompts(episode.text()):
-            # Create a folder for each prompt
-            prompt_data = dataFileType(prompt)
-            prompt_path = target_path / fileName / str(prompt_index)
-            os.makedirs(prompt_path, exist_ok=True)
-            
-            # Add audio file if needed
-            if prompt.has_audio():
-                audio_path = get_episode_path(episode.text()) / prompt.audio
-                if os.path.exists(audio_path):
-                    shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
-            
-            # Create data.jet file
-            data_jet_path = prompt_path / "data.jet"
-            with open(data_jet_path, 'w', encoding='utf-8') as f:
-                json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
-            prompt_index += 1
+    for prompt_index, (episode_name, prompt) in enumerate(episode_prompts):
+        # Create a folder for each prompt
+        prompt_data = dataFileType(prompt)
+        prompt_path = target_path / fileName / str(prompt_index)
+        os.makedirs(prompt_path, exist_ok=True)
+
+        # Add audio file if needed
+        if prompt.has_audio():
+            audio_path = get_episode_path(episode_name) / prompt.audio
+            if os.path.exists(audio_path):
+                shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
+
+        # Create data.jet file
+        data_jet_path = prompt_path / "data.jet"
+        with open(data_jet_path, 'w', encoding='utf-8') as f:
+            json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
 
 def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
     """Generates the necessary files for Fibbage 3 based on the provided prompts."""

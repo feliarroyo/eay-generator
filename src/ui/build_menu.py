@@ -2,7 +2,8 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QLabel, QListWi
 
 from core.fileManager import generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
 from core.models import get_game_targets
-from core.exceptions import BaseBackupNotFoundError
+from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
+from core.constants import RECOMMENDED_PROMPTS
 from ui.revert_menu import RevertMenuWidget
 
 class BuildMenuWidget(QWidget):
@@ -109,6 +110,9 @@ class BuildMenuWidget(QWidget):
                 generateFibbage4Files(selected_episodes, include_base_prompts, build_target.lang, build_path)
         except BaseBackupNotFoundError:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Base game backup not found! Link the game pack to use base prompts."))
+            return
+        except NotEnoughPromptsError:
+            QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Not enough prompts to generate files. Ensure that the selected episodes have at least {0} prompts in total to prevent softlocks, or include base prompts.").format(RECOMMENDED_PROMPTS))
             return
         QMessageBox.information(self, self.tr("Success"), self.tr("Files generated successfully for {0}.").format(build_target.label))
     
