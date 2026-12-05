@@ -556,7 +556,7 @@ con menos sugerencias que las recomendadas.</translation>
     <message>
         <location filename="../src/ui/prompt_table.py" line="67"/>
         <source>Less suggestions than recommended. Will use filler suggestions on build.</source>
-        <translation type="unfinished">Menos sugerencias que lo recomendado. Se usarán sugerencias de relleno en las builds.</translation>
+        <translation>Menos sugerencias que lo recomendado. Se usarán sugerencias de relleno en las builds.</translation>
     </message>
 </context>
 <context>
