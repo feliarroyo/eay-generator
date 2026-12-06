@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from core.constants import EARWAX_AUDIOFILE, EARWAX_FOLDERPATH, EARWAX_PROMPTFILE, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, EAY_FILLER_SUGGESTIONS
+from core.constants import EARWAXAUDIO_FILE, EARWAX_FOLDERPATH, EARWAXPROMPT_FILE, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, EAY_FILLER_SUGGESTIONS
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
 from core.validation import pad_suggestions, validate_prompt_count
 
@@ -186,8 +186,8 @@ def backupJetFiles(path, folder_path, file_with_extension):
 
 def backupEarwax(path):
     """Backups the contents of the path passed to the function, which should be the Earwax game pack directory."""
-    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAX_AUDIOFILE)
-    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAX_PROMPTFILE)
+    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAXAUDIO_FILE)
+    backupJetFiles(path, EARWAX_FOLDERPATH, EARWAXPROMPT_FILE)
 
 def backupFibbage3(path):
     """Backups the contents of the path passed to the function, which should be the Fibbage 3 game pack directory."""
