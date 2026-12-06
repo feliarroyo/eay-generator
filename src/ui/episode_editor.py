@@ -4,7 +4,8 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPushButton, QVB
 
 from core.models import CustomEpisode
 from core.fileManager import copy_temp_files_on_episode_folder, remove_audio, remove_unused_audio, update_temp_episode_file, delete_temp_folder
-from ui.episode_types import EPISODE_TYPES_UI
+from core.episode_types import EPISODE_TYPES
+from ui.episode_type_ui import EPISODE_TYPES_UI
 
 class EpisodeEditWidget(QWidget):
 
@@ -85,7 +86,7 @@ class EpisodeEditWidget(QWidget):
         self.prompts = []
         self.episode_type = episode_type
         ui = EPISODE_TYPES_UI[episode_type]
-        self.recommended_items = ui.recommended_items
+        self.recommended_items = EPISODE_TYPES[episode_type].recommended_items
         self.editor_cls = ui.editor_cls
         
         # Save Button
