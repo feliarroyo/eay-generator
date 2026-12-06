@@ -86,6 +86,7 @@ class EpisodeEditWidget(QWidget):
         self.episode_type = episode_type
         ui = EPISODE_TYPES_UI[episode_type]
         self.recommended_items = ui.recommended_items
+        self.editor_cls = ui.editor_cls
         
         # Save Button
         self.episode_label = QLabel(self.tr("Episode: "))

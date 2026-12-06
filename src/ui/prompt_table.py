@@ -23,7 +23,7 @@ class PromptTable(QTableWidget):
         self.setMinimumWidth(final_min_width)
     
     def open_prompt_editor(self):
-        self.prompt_edit_window = PromptEditor(self.parent_window)
+        self.prompt_edit_window = PromptEditor(self.parent_window, self.parent_window.editor_cls)
         self.prompt_edit_window.set_fields(self.parent_window.prompts[self.currentRow()], self.currentRow())
         self.prompt_edit_window.show()
         self.setEnabled(False)
