@@ -8,8 +8,8 @@ FIB4_LANGUAGES = ["en", "fr", "de", "es", "es-XL", "it"]
 LANGUAGE_NAMES = ["English", "Français", "Deutsch", "Español (España)", "Español (América Latina)", "Italiano"]
 
 EARWAX_CATEGORIES = ["household", "tools", "alarm", "vehicle", "Animal", "cartoon", "Music", "voice", "bodily functions", "sports", "liquid", "electronic/machine", "human", "crowd", "violence", "weather", "sexual", "sci-fi", "explosion"]
-SUPPORTED_GAMES_ID = ["fibbage_eay", "earwax"]
-SUPPORTED_GAMES_NAMES = ["Fibbage: Enough About You", "Earwax"]
+SUPPORTED_GAMES_ID = ["fibbage_eay", "earwax_sound", "earwax_prompt"]
+SUPPORTED_GAMES_NAMES = ["Fibbage: Enough About You", "Earwax (Sounds)", "Earwax (Prompts)"]
 
 def adjust_formatting(text):
     # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}, helper function for Fibbage 4
@@ -20,12 +20,13 @@ def adjust_formatting(text):
 class GameTarget:
     label: str          # Text shown on the application
     pack_number: int    # 2 (Earwax) | 4 (Fibbage 3) | 9 (Fibbage 4)
-    game_id: str | None # Decides what kind of episodes (Earwax | EAY) it uses
+    game_id: str | None # Decides what kind of episodes (EarwaxPrompt | EarwaxSound | EAY) it uses
     lang: str | None
 
 def get_game_targets():
     # Earwax support
-    targets = [GameTarget("Earwax", 2, "earwax", None)]
+    targets = [GameTarget("Earwax (Sounds)", 2, "earwax_sound", None)]
+    targets.append(GameTarget("Earwax (Prompts)", 2, "earwax_prompt", None))
     
     # Fibbage 3 support
     targets.append(GameTarget("Fibbage 3", 4, "fibbage_eay", None))
