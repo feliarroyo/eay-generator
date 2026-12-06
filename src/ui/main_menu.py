@@ -3,7 +3,8 @@ from core.fileManager import create_base_folder, get_user_data_path, update_temp
 from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from core.assetsManager import change_app_language
-from core.models import PROGRAM_LANGUAGE_NAMES, PROGRAM_LANGUAGES, SUPPORTED_GAMES_ID, SUPPORTED_GAMES_NAMES
+from core.models import PROGRAM_LANGUAGE_NAMES, PROGRAM_LANGUAGES
+from core.episode_types import EPISODE_TYPES
 from ui.constants import INVALID_CHARS, RESERVED_NAMES
 
 create_base_folder()  # Ensure the base folder exists
@@ -40,10 +41,10 @@ class MainMenuWidget(QWidget):
         self.game_label = QLabel(self.tr("Select Game"))
         layout.addWidget(self.game_label)
         self.game_combobox = QComboBox()
-        for index, id in enumerate(SUPPORTED_GAMES_ID):
-            text = SUPPORTED_GAMES_NAMES[index]
-            self.game_combobox.addItem(text, id)
-        self.game_combobox.setCurrentIndex(SUPPORTED_GAMES_ID.index(settings.value("game", "fibbage_eay")))
+        for game_id, episode_type in EPISODE_TYPES.items():
+            self.game_combobox.addItem(episode_type.label, game_id)
+        index = self.game_combobox.findData(settings.value("game", "fibbage_eay"))
+        self.game_combobox.setCurrentIndex(max(index, 0))
         self.game_combobox.currentIndexChanged.connect(lambda index: self.change_game(self.game_combobox.itemData(index)))
         layout.addWidget(self.game_combobox)
 

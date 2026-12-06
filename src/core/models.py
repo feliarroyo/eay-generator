@@ -5,11 +5,7 @@ from ui.constants import BLANK_SYMBOL, BLANK_SYMBOL_F4, PLAYER_SYMBOL, PLAYER_SY
 PROGRAM_LANGUAGES = ["en", "es"]
 PROGRAM_LANGUAGE_NAMES = ["English", "Español"]
 FIB4_LANGUAGES = ["en", "fr", "de", "es", "es-XL", "it"]
-LANGUAGE_NAMES = ["English", "Français", "Deutsch", "Español (España)", "Español (América Latina)", "Italiano"]
-
-EARWAX_CATEGORIES = ["household", "tools", "alarm", "vehicle", "Animal", "cartoon", "Music", "voice", "bodily functions", "sports", "liquid", "electronic/machine", "human", "crowd", "violence", "weather", "sexual", "sci-fi", "explosion"]
-SUPPORTED_GAMES_ID = ["fibbage_eay", "earwax_sound", "earwax_prompt"]
-SUPPORTED_GAMES_NAMES = ["Fibbage: Enough About You", "Earwax (Sounds)", "Earwax (Prompts)"]
+FIB4_LANGUAGE_NAMES = ["English", "Français", "Deutsch", "Español (España)", "Español (América Latina)", "Italiano"]
 
 def adjust_formatting(text):
     # Replace <PLAYER> and <BLANK> with {{PLAYER}} and {{BLANK}}, helper function for Fibbage 4
@@ -32,7 +28,7 @@ def get_game_targets():
     targets.append(GameTarget("Fibbage 3", 4, "fibbage_eay", None))
     
     # Fibbage 4 support (all languages)
-    for lang, name in zip(FIB4_LANGUAGES, LANGUAGE_NAMES):
+    for lang, name in zip(FIB4_LANGUAGES, FIB4_LANGUAGE_NAMES):
         targets.append(GameTarget(f"Fibbage 4 - {name}", 9, "fibbage_eay", lang))
     return targets
 
@@ -65,6 +61,11 @@ class EAYPrompt:
             return False
         return True
     
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["personal_question"], d["screen_question"], d.get("audio") or None,
+                   d.get("suggestions", []), d.get("x", False), d.get("us", False))
+    
 class EarwaxPrompt:
     def __init__(self, name, audio, x):
         self.name = name
@@ -85,6 +86,10 @@ class EarwaxPrompt:
         if self.name.strip() == "":
             return False
         return True
+    
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["name"], d.get("PromptAudio") or None, d.get("x", False))
     
 # EarwaxPrompts.jet:
 class EarwaxPromptsTemplate:
@@ -128,6 +133,11 @@ class EarwaxSound:
         if self.name.strip() == "":
             return False
         return True
+    
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["name"], d.get("short", ""), d.get("x", False),
+                   d.get("audio") or None, d.get("category", []))
     
 # EarwaxAudio.jet:
 class EarwaxAudioTemplate:

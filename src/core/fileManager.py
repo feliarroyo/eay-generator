@@ -6,10 +6,11 @@ import uuid
 import sys
 from pathlib import Path
 
-from core.models import FIB4_LANGUAGES, SUPPORTED_GAMES_ID, CustomEpisode, EAYPrompt, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
+from core.models import FIB4_LANGUAGES, CustomEpisode, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
 from core.constants import EARWAXAUDIO_FILE, EARWAX_FOLDERPATH, EARWAXPROMPT_FILE, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, EAY_FILLER_SUGGESTIONS
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
 from core.validation import pad_suggestions, validate_prompt_count
+from core.episode_types import EPISODE_TYPES
 
 def get_user_data_path():
     if getattr(sys, 'frozen', False):
@@ -28,7 +29,7 @@ def create_base_folder():
     """Creates the base folder for episodes if it doesn't exist."""
     if not os.path.exists(episodes_path):
         os.makedirs(episodes_path)
-    for game_id in SUPPORTED_GAMES_ID:
+    for game_id in EPISODE_TYPES.keys():
         game_path = episodes_path / game_id
         if not os.path.exists(game_path):
             os.makedirs(game_path)
@@ -119,7 +120,7 @@ def read_episode_prompts(episode_name, game_id="fibbage_eay"):
         episode_data = json.load(f)
     
     prompts_data = episode_data.get("prompts", [])
-    prompts = [EAYPrompt(p["personal_question"], p["screen_question"], p["audio"], p["suggestions"], p["x"], p["us"]) for p in prompts_data]
+    prompts = [EPISODE_TYPES[game_id].prompt_cls.from_dict(p) for p in prompts_data]
     return prompts
 
 def checkPackDirectory(path):

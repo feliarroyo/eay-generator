@@ -28,3 +28,4 @@ EARWAXPROMPT_FOLDER = "EarwaxPrompts"
 EARWAXPROMPT_FILE = "EarwaxPrompts.jet"
 EARWAX_RECOMMENDED_PROMPTS = 17
 EARWAX_RECOMMENDED_AUDIOS = 42
+EARWAX_CATEGORIES = ["household", "tools", "alarm", "vehicle", "Animal", "cartoon", "Music", "voice", "bodily functions", "sports", "liquid", "electronic/machine", "human", "crowd", "violence", "weather", "sexual", "sci-fi", "explosion"]

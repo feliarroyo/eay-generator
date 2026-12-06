@@ -1,6 +1,7 @@
 import os
 
-from core.models import EARWAX_CATEGORIES, EarwaxSound
+from core.constants import EARWAX_CATEGORIES
+from core.models import EarwaxSound
 from ui.prompt_form import PromptFormWidget
 from PySide6.QtWidgets import QCheckBox, QLabel, QLineEdit, QListWidget, QPushButton,  QVBoxLayout
 
