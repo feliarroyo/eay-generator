@@ -1,11 +1,12 @@
 import os
 from core.fileManager import choose_audio_file, exists_audio, get_unique_filename, remove_audio, save_temp_audio
 from core.models import EAYPrompt
-from ui.prompt_form import CustomDialog, PromptFormWidget
+from ui.eay.eay_prompt_form import EAYPromptForm
+from ui.prompt_form import CustomDialog
 
 UPDATE_AUDIOFILE = "update.ogg"
 
-class PromptFormWidget_ForEditor(PromptFormWidget):
+class PromptFormWidget_ForEditor(EAYPromptForm):
     def get_current_prompt(self):
         if self.current_audio_path is not None:
             # If updated audio replaces original audio
@@ -29,8 +30,8 @@ class PromptFormWidget_ForEditor(PromptFormWidget):
         """Initialize fields and attributes with the data from the given prompt."""
         self.personal_prompt_input.setText(prompt.personal_question)
         self.screen_prompt_input.setText(prompt.screen_question)
-        self.audio_label.setText(prompt.audio if prompt.hasAudio else self.tr("(No audio)"))
-        self.current_audio_path = prompt.audio if prompt.hasAudio else None
+        self.audio_label.setText(prompt.audio if prompt.has_audio() else self.tr("(No audio)"))
+        self.current_audio_path = prompt.audio if prompt.has_audio() else None
         self.original_audio_path = self.current_audio_path
         self.suggestions_list.clear()
         for suggestion in prompt.suggestions:
