@@ -1,18 +1,18 @@
-from PySide6.QtWidgets import QPushButton, QTableWidget, QTableWidgetItem
-from PySide6 import QtCore
-from PySide6.QtGui import QIcon
-from core.constants import ASSET_WARNING, EAY_RECOMMENDED_SUGGESTIONS
-from core.assetsManager import get_internal_assets_path
+from PySide6.QtWidgets import QPushButton, QTableWidget
 from ui.prompt_editor import PromptEditor
 
 class PromptTable(QTableWidget):
-    def __init__(self, parent_window=None):
+    def __init__(self, headers, parent_window=None):
         super().__init__()
         self.parent_window = parent_window
-        self.setRowCount(0)
-        self.setColumnCount(8)
-        self.setHorizontalHeaderLabels([self.tr("Personal Prompt"), self.tr("Screen Prompt"), self.tr("Audio?"), self.tr("Suggestions"), self.tr("Family-Unfriendly?"), self.tr("U.S.-Centric?"), self.tr("Edit"), self.tr("Remove")])
+        self.initializeTable(headers)
         
+        
+    
+    def initializeTable(self, headers):
+        self.setRowCount(0)
+        self.setColumnCount(len(headers))
+        self.setHorizontalHeaderLabels(headers)
         # To size table properly
         self.resizeColumnsToContents()
         total_width = 0
@@ -47,32 +47,11 @@ class PromptTable(QTableWidget):
         
         self.insertRow(row_position)
         self.update_prompt_in_table(row_position, prompt)
-        self.setCellWidget(row_position, 6, edit_button)
-        self.setCellWidget(row_position, 7, remove_button)
+        self.setCellWidget(row_position, self.columnCount() - 2, edit_button)
+        self.setCellWidget(row_position, self.columnCount() - 1, remove_button)
     
     def update_prompt_in_table(self, row_position, prompt):
-        item = QTableWidgetItem(prompt.personal_question)
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 0, item)
-        item = QTableWidgetItem(prompt.screen_question)
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 1, item)
-        item = QTableWidgetItem(self.tr("Yes") if prompt.hasAudio else self.tr("No"))
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 2, item)
-        item = QTableWidgetItem(", ".join(prompt.suggestions[i] for i in range(len(prompt.suggestions))))
-        warning_icon = QIcon(str(get_internal_assets_path() / ASSET_WARNING))
-        if len(prompt.suggestions) < EAY_RECOMMENDED_SUGGESTIONS:
-            item.setIcon(warning_icon)
-            item.setToolTip(self.tr("Less suggestions than recommended. Will use filler suggestions on build."))
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 3, item)
-        item = QTableWidgetItem(self.tr("Yes") if prompt.x else self.tr("No"))
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 4, item)
-        item = QTableWidgetItem(self.tr("Yes") if prompt.us else self.tr("No"))
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
-        self.setItem(row_position, 5, item)
+        raise NotImplementedError("This method should be implemented in subclasses.")
     
     def remove_prompt_from_table(self):
         currentRow = self.currentRow()
