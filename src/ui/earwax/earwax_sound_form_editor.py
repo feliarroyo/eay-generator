@@ -1,5 +1,3 @@
-import os
-
 from core.models import EarwaxSound
 from ui.earwax.earwax_sound_form import EarwaxSoundForm
 from ui.prompt_form_editor import PromptFormWidget_ForEditor

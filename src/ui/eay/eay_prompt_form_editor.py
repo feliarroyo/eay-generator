@@ -1,9 +1,6 @@
-import os
 from core.models import EAYPrompt
 from ui.eay.eay_prompt_form import EAYPromptForm
 from ui.prompt_form_editor import PromptFormWidget_ForEditor
-
-UPDATE_AUDIOFILE = "update.ogg"
 
 class EAYPromptEditForm(PromptFormWidget_ForEditor, EAYPromptForm):
     def get_current_prompt(self):
