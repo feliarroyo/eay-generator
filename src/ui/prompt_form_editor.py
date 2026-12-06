@@ -1,44 +1,16 @@
 import os
 from core.fileManager import choose_audio_file, exists_audio, get_unique_filename, remove_audio, save_temp_audio
-from core.models import EAYPrompt
-from ui.eay.eay_prompt_form import EAYPromptForm
-from ui.prompt_form import CustomDialog
+from ui.prompt_form import CustomDialog, PromptFormWidget
 
 UPDATE_AUDIOFILE = "update.ogg"
 
-class PromptFormWidget_ForEditor(EAYPromptForm):
+class PromptFormWidget_ForEditor(PromptFormWidget):
     def get_current_prompt(self):
-        if self.current_audio_path is not None:
-            # If updated audio replaces original audio
-            if self.original_audio_path is not None:
-                audio_value = os.path.basename(self.original_audio_path)
-            # implement a new name for the update file in the moment.
-            else:
-                audio_value = self.new_name
-        else:
-            audio_value = None
-        return EAYPrompt(
-            self.personal_prompt_input.text(),
-            self.screen_prompt_input.text(),
-            audio_value,
-            self.get_suggestions(),
-            self.x_checkbox.isChecked(),
-            self.us_checkbox.isChecked()
-        )
+        raise NotImplementedError("Subclasses must implement the get_current_prompt method.")
     
     def set_fields(self, prompt):
         """Initialize fields and attributes with the data from the given prompt."""
-        self.personal_prompt_input.setText(prompt.personal_question)
-        self.screen_prompt_input.setText(prompt.screen_question)
-        self.audio_label.setText(prompt.audio if prompt.has_audio() else self.tr("(No audio)"))
-        self.current_audio_path = prompt.audio if prompt.has_audio() else None
-        self.original_audio_path = self.current_audio_path
-        self.suggestions_list.clear()
-        for suggestion in prompt.suggestions:
-            self.suggestions_list.addItem(suggestion)
-        self.update_suggestion_count()
-        self.us_checkbox.setChecked(prompt.us)
-        self.x_checkbox.setChecked(prompt.x)
+        raise NotImplementedError("Subclasses must implement the set_fields method.")
         
     def update_audio_if_needed(self):
         """Manipulates audio files according to flags raised within the editor."""
