@@ -63,6 +63,45 @@ class EAYPrompt:
         if self.personal_question.strip() == "" or self.screen_question.strip() == "":
             return False
         return True
+    
+class EarwaxPrompt:
+    def __init__(self, name, audio, x):
+        self.name = name
+        self.audio = audio
+        self.x = x
+
+    def get_prompt_data(self):
+        return {
+            "x": self.x,
+            "PromptAudio": self.audio if self.audio else "",
+            "name": self.name
+        }
+        
+    def has_audio(self):
+        return bool(self.audio)
+
+    def is_valid_prompt(self):
+        if self.name.strip() == "":
+            return False
+        return True
+    
+# EarwaxPrompts.jet:
+class EarwaxPromptsTemplate:
+    def __init__(self, prompts):
+        self.content = [
+            {
+                "id": index,
+                "x": prompt.x,
+                "PromptAudio": prompt.audio if prompt.audio else "",
+                "name": prompt.name
+            }
+            for index, prompt in enumerate(prompts)
+        ]
+    
+    def to_dict(self):
+        return {
+            "content": self.content
+        }
 
 class EarwaxSound:
     def __init__(self, name, short, x, audio, category):
@@ -80,8 +119,37 @@ class EarwaxSound:
             "x": self.x,
             "category": self.category
         }
+    
+    def has_audio(self):
+        return bool(self.audio)
+    
+    def is_valid_prompt(self):
+        if self.name.strip() == "":
+            return False
+        return True
+    
+# EarwaxAudio.jet:
+class EarwaxAudioTemplate:
+    def __init__(self, prompts):
+        self.episodeid = 1234
+        self.content = [
+            {
+                "x": prompt.x,
+                "name": prompt.name,
+                "short": prompt.short,
+                "id": index,
+                "categories": prompt.category
+            }
+            for index, prompt in enumerate(prompts)
+        ]
+    
+    def to_dict(self):
+        return {
+            "episodeid": self.episodeid,
+            "content": self.content
+        }
 
-# EAY Custom Episode template:
+# Custom Episode template:
 class CustomEpisode:
     def __init__(self, episode_name, prompts):
         self.episode_name = episode_name
