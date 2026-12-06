@@ -7,19 +7,10 @@ UPDATE_AUDIOFILE = "update.ogg"
 
 class EAYPromptEditForm(PromptFormWidget_ForEditor, EAYPromptForm):
     def get_current_prompt(self):
-        if self.current_audio_path is not None:
-            # If updated audio replaces original audio
-            if self.original_audio_path is not None:
-                audio_value = os.path.basename(self.original_audio_path)
-            # implement a new name for the update file in the moment.
-            else:
-                audio_value = self.new_name
-        else:
-            audio_value = None
         return EAYPrompt(
             self.personal_prompt_input.text(),
             self.screen_prompt_input.text(),
-            audio_value,
+            self.get_current_audio(),
             self.get_suggestions(),
             self.x_checkbox.isChecked(),
             self.us_checkbox.isChecked()

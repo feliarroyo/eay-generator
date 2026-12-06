@@ -6,20 +6,11 @@ from ui.prompt_form_editor import PromptFormWidget_ForEditor
 
 class EarwaxSoundEditForm(PromptFormWidget_ForEditor, EarwaxSoundForm):
     def get_current_prompt(self):
-        if self.current_audio_path is not None:
-            # If updated audio replaces original audio
-            if self.original_audio_path is not None:
-                audio_value = os.path.basename(self.original_audio_path)
-            # implement a new name for the update file in the moment.
-            else:
-                audio_value = self.new_name
-        else:
-            audio_value = None
         return EarwaxSound(
             self.name_input.text(),
             self.short_name_input.text(),
             self.x_checkbox.isChecked(),
-            audio_value,
+            self.get_current_audio(),
             [item.text() for item in self.categories_list.selectedItems()],
         )
     

@@ -63,6 +63,17 @@ class PromptFormWidget_ForEditor(PromptFormWidget):
         remove_audio(UPDATE_AUDIOFILE)
         self.audio_label.setText(self.tr("No audio"))
     
+    def get_current_audio(self):
+        if self.current_audio_path is not None:
+            # If updated audio replaces original audio
+            if self.original_audio_path is not None:
+                return os.path.basename(self.original_audio_path)
+            # implement a new name for the update file in the moment.
+            else:
+                return self.new_name
+        else:
+            return None
+    
     def __init__(self, parent_window):
         super().__init__(parent_window)
         self.remove_flag = False
