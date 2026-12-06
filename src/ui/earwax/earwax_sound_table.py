@@ -18,10 +18,10 @@ class EarwaxSoundTable(PromptTable):
         item.setFlags(item.flags() & ~QtCore.Qt.ItemIsEditable)
         self.setItem(row_position, 1, item)
         item = QTableWidgetItem(
-                    ", ".join(prompt.categories)
+                    ", ".join(prompt.category)
                 )
         warning_icon = QIcon(str(get_internal_assets_path() / ASSET_WARNING))
-        if len(prompt.categories) == 0:
+        if len(prompt.category) == 0:
             item.setIcon(warning_icon)
             item.setToolTip(
                 self.tr(
