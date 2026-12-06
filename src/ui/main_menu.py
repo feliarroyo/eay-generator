@@ -86,7 +86,7 @@ class MainMenuWidget(QWidget):
             return False
         if any(c in INVALID_CHARS for c in episode_name):
             return False
-        return episode_name.split(".")[0].upper() not in RESERVED_NAMES and (episode_name.lower() not in [e.lower() for e in list_episode_folders()])
+        return episode_name.split(".")[0].upper() not in RESERVED_NAMES and (episode_name.lower() not in [e.lower() for e in list_episode_folders(self.game_combobox.currentData())])
 
     def create_episode(self, episode_name):
         episode_name = episode_name.strip()
@@ -95,12 +95,13 @@ class MainMenuWidget(QWidget):
         self.parent_window.switch_to_editor(episode_name, [])
 
     def load_episode(self, episode_name):
-        load_episode_to_temp_folder(episode_name)
-        self.parent_window.switch_to_editor(episode_name, read_episode_prompts(episode_name))
+        game_id = self.game_combobox.currentData()
+        load_episode_to_temp_folder(episode_name, game_id)
+        self.parent_window.switch_to_editor(episode_name, read_episode_prompts(episode_name, game_id))
         
-    def delete_episode(self, episode_name, game_id = "fibbage_eay"):
+    def delete_episode(self, episode_name):
         
-        episode_path = get_episode_path(episode_name, game_id)
+        episode_path = get_episode_path(episode_name, self.game_combobox.currentData())
         if os.path.exists(episode_path):
             reply = QMessageBox.question(
                 self,
