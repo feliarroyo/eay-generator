@@ -17,9 +17,7 @@ class EAYPromptEditForm(PromptFormWidget_ForEditor, EAYPromptForm):
         """Initialize fields and attributes with the data from the given prompt."""
         self.personal_prompt_input.setText(prompt.personal_question)
         self.screen_prompt_input.setText(prompt.screen_question)
-        self.audio_label.setText(prompt.audio if prompt.has_audio() else self.tr("(No audio)"))
-        self.current_audio_path = prompt.audio if prompt.has_audio() else None
-        self.original_audio_path = self.current_audio_path
+        self.set_current_audio(prompt.audio, prompt.has_audio())
         self.suggestions_list.clear()
         for suggestion in prompt.suggestions:
             self.suggestions_list.addItem(suggestion)

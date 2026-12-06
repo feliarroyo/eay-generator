@@ -73,6 +73,11 @@ class PromptFormWidget_ForEditor(PromptFormWidget):
                 return self.new_name
         else:
             return None
+        
+    def set_current_audio(self, audio, has_audio):
+        self.audio_label.setText(audio if has_audio else self.tr("(No audio)"))
+        self.current_audio_path = audio if has_audio else None
+        self.original_audio_path = self.current_audio_path
     
     def __init__(self, parent_window):
         super().__init__(parent_window)
