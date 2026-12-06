@@ -147,9 +147,9 @@ class EarwaxAudioTemplate:
             {
                 "x": prompt.x,
                 "name": prompt.name,
-                "short": prompt.short,
+                "short": prompt.short if bool(prompt.short) else prompt.name,
                 "id": index,
-                "categories": prompt.category
+                "categories": prompt.category if bool(prompt.category) else ["household"]
             }
             for index, prompt in enumerate(prompts)
         ]
