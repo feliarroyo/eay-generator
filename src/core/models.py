@@ -19,19 +19,20 @@ def adjust_formatting(text):
 @dataclass(frozen=True)
 class GameTarget:
     label: str          # Text shown on the application
-    pack_number: int    # Currently, either 4 or 9
+    pack_number: int    # 2 (Earwax) | 4 (Fibbage 3) | 9 (Fibbage 4)
+    game_id: str | None # Decides what kind of episodes (Earwax | EAY) it uses
     lang: str | None
 
 def get_game_targets():
     # Earwax support
-    targets = [GameTarget("Earwax", 2, None)]
+    targets = [GameTarget("Earwax", 2, "earwax", None)]
     
     # Fibbage 3 support
-    targets.append(GameTarget("Fibbage 3", 4, None))
+    targets.append(GameTarget("Fibbage 3", 4, "fibbage_eay", None))
     
     # Fibbage 4 support (all languages)
     for lang, name in zip(FIB4_LANGUAGES, LANGUAGE_NAMES):
-        targets.append(GameTarget(f"Fibbage 4 - {name}", 9, lang))
+        targets.append(GameTarget(f"Fibbage 4 - {name}", 9, "fibbage_eay", lang))
     return targets
 
 class EAYPrompt:
