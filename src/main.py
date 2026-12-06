@@ -10,10 +10,10 @@ from ui.episode_editor import EpisodeEditWidget
 from ui.main_menu import MainMenuWidget
 
 class EditorWindow(QMainWindow):
-    def __init__(self, main_menu_window):
+    def __init__(self, main_menu_window, episode_type):
         super().__init__()
         self.main_menu_window = main_menu_window
-        self.episode_editor = EpisodeEditWidget(self)
+        self.episode_editor = EpisodeEditWidget(self, episode_type)
         self.setCentralWidget(self.episode_editor)
 
     def load_episode_data(self, episode_name, prompts=None):
@@ -59,8 +59,8 @@ class MainMenuWindow(QMainWindow):
         self.main_menu = MainMenuWidget(self)
         self.setCentralWidget(self.main_menu)
     
-    def switch_to_editor(self, episode_name=None, prompts=None):
-        self.editor_window = EditorWindow(self)
+    def switch_to_editor(self, episode_name=None, prompts=None, game_id="fibbage_eay"):
+        self.editor_window = EditorWindow(self, game_id)
         self.editor_window.load_episode_data(episode_name, prompts)
         self.editor_window.show()
         self.hide()

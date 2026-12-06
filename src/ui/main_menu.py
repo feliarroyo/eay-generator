@@ -89,15 +89,16 @@ class MainMenuWidget(QWidget):
         return episode_name.split(".")[0].upper() not in RESERVED_NAMES and (episode_name.lower() not in [e.lower() for e in list_episode_folders(self.game_combobox.currentData())])
 
     def create_episode(self, episode_name):
+        game_id = self.game_combobox.currentData()
         episode_name = episode_name.strip()
         update_temp_episode_file(episode_name)
         self.episode_input.clear()
-        self.parent_window.switch_to_editor(episode_name, [])
+        self.parent_window.switch_to_editor(episode_name, [], game_id)
 
     def load_episode(self, episode_name):
         game_id = self.game_combobox.currentData()
         load_episode_to_temp_folder(episode_name, game_id)
-        self.parent_window.switch_to_editor(episode_name, read_episode_prompts(episode_name, game_id))
+        self.parent_window.switch_to_editor(episode_name, read_episode_prompts(episode_name, game_id), game_id)
         
     def delete_episode(self, episode_name):
         

@@ -4,10 +4,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPushButton, QVB
 
 from core.models import CustomEpisode
 from core.fileManager import copy_temp_files_on_episode_folder, remove_audio, remove_unused_audio, update_temp_episode_file, delete_temp_folder
-from core.constants import EAY_RECOMMENDED_PROMPTS
-from ui.prompt_form import PromptFormWidget
-from ui.prompt_table import PromptTable
-
+from ui.episode_types import EPISODE_TYPES_UI
 
 class EpisodeEditWidget(QWidget):
 
@@ -19,7 +16,7 @@ class EpisodeEditWidget(QWidget):
         if self.prompt_form.current_audio_path: # Added to prevent deleting an audio that might be used
             used_audios.add(os.path.basename(self.prompt_form.current_audio_path))
         remove_unused_audio(used_audios)
-        copy_temp_files_on_episode_folder(self.episode_name)
+        copy_temp_files_on_episode_folder(self.episode_name, self.episode_type)
         self.unsaved_changes = False
         self.save_episode_button.setEnabled(False)
         
@@ -35,11 +32,11 @@ class EpisodeEditWidget(QWidget):
                 self.save_episode()
             elif reply == QMessageBox.Cancel:
                 return  # Do not return to the main menu if the user cancels
-        if (len(self.prompts) < EAY_RECOMMENDED_PROMPTS):
+        if (len(self.prompts) < self.recommended_items):
             warning = QMessageBox.warning(
                 self,
                 self.tr("Warning: Low Prompt Count"),
-                self.tr("This episode has less prompts than recommended for proper play.\nUnless you use base prompts, it can only be used in multi-episode builds that contain 8 or more total prompts to prevent softlocks."),
+                self.tr("This episode has less entries than recommended for proper play.\nUnless you use base files, it can only be used in multi-episode builds that contain {0} or more total entries to prevent softlocks.").format(self.recommended_items),
                 QMessageBox.Ok,
             )
         self.clear_editor()
@@ -68,7 +65,7 @@ class EpisodeEditWidget(QWidget):
     def remove_prompt(self):
         """Remove the selected prompt from the table, as well as its audio if it exists."""
         currentRow = self.prompt_table.remove_prompt_from_table()
-        if self.prompts[currentRow].hasAudio:
+        if self.prompts[currentRow].has_audio():
             remove_audio(self.prompts[currentRow].audio)
         self.prompts.pop(currentRow)
         self.unsaved_changes = True
@@ -82,10 +79,13 @@ class EpisodeEditWidget(QWidget):
         self.prompts = []
         self.unsaved_changes = False
 
-    def __init__(self, parent_window):
+    def __init__(self, parent_window, episode_type="fibbage_eay"):
         super().__init__()
         self.parent_window = parent_window
         self.prompts = []
+        self.episode_type = episode_type
+        ui = EPISODE_TYPES_UI[episode_type]
+        self.recommended_items = ui.recommended_items
         
         # Save Button
         self.episode_label = QLabel(self.tr("Episode: "))
@@ -101,10 +101,10 @@ class EpisodeEditWidget(QWidget):
         self.main_menu_button.clicked.connect(lambda: self.return_to_menu())
         
         # Prompt Form
-        self.prompt_form = PromptFormWidget(self)
+        self.prompt_form = ui.form_cls(self)
 
         # Table widget
-        self.prompt_table = PromptTable(self)
+        self.prompt_table = ui.table_cls(self)
 
         layout = QVBoxLayout()
         button_layout = QHBoxLayout()
