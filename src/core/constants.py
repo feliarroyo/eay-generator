@@ -22,5 +22,7 @@ EAY_FILLER_SUGGESTIONS = [
 
 # Earwax constants
 EARWAX_FOLDERPATH = "games/Earwax/content"
+EARWAX_AUDIOFOLDER = "EarwaxAudio"
 EARWAX_AUDIOFILE = "EarwaxAudio.jet"
+EARWAX_PROMPTFOLDER = "EarwaxPrompts"
 EARWAX_PROMPTFILE = "EarwaxPrompts.jet"
