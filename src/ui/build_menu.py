@@ -1,9 +1,9 @@
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QLabel, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-from core.fileManager import generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
+from core.fileManager import generateEarwaxFiles, generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
 from core.models import get_game_targets
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
-from core.constants import RECOMMENDED_PROMPTS
+from core.constants import EAY_RECOMMENDED_PROMPTS
 from ui.revert_menu import RevertMenuWidget
 
 class BuildMenuWidget(QWidget):
@@ -19,8 +19,10 @@ class BuildMenuWidget(QWidget):
         self.episode_display = QListWidget()
         self.episode_display.setFixedHeight(100)
         self.episode_display.setSelectionMode(QListWidget.MultiSelection)
-        for episode in list_episode_folders():
-            self.episode_display.addItem(episode)
+        self.choose_modding_game_combobox = QComboBox()
+        for target in get_game_targets():
+            self.choose_modding_game_combobox.addItem(target.label, target)
+        self.choose_modding_game_combobox.currentIndexChanged.connect(lambda: self.update_episode_display())
         layout.addWidget(self.episode_display)
         base_prompt_checkbox = QCheckBox(self.tr("Include base game prompts"))
         layout.addWidget(base_prompt_checkbox)
@@ -28,19 +30,16 @@ class BuildMenuWidget(QWidget):
         link_game_label = QLabel(self.tr("You need to choose a game pack to:\n - Include base prompts\n - Apply episodes directly into the game\n - Revert changes"))
         layout.addWidget(link_game_label)
         link_game_button = QPushButton(self.tr("Select Party Pack Folder"))
+        pack2_linked = self.tr("Linked") if is_pack_linked(2) else self.tr("Not Linked")
         pack4_linked = self.tr("Linked") if is_pack_linked(4) else self.tr("Not Linked")
         pack9_linked = self.tr("Linked") if is_pack_linked(9) else self.tr("Not Linked")
-        self.link_game_list = QLabel(self.tr(f"Pack 4 (Fibbage 3): {pack4_linked}\nPack 9 (Fibbage 4): {pack9_linked}"))
+        self.link_game_list = QLabel(self.tr(f"Pack 2 (Earwax): {pack2_linked}\nPack 4 (Fibbage 3): {pack4_linked}\nPack 9 (Fibbage 4): {pack9_linked}"))
         self.link_game_list.setStyleSheet("QLabel { font-weight: bold; }")
         layout.addWidget(self.link_game_list)
         link_game_button.clicked.connect(lambda: self.link_game_pack())
         layout.addWidget(link_game_button)
         choose_modding_game_label = QLabel(self.tr("Choose game to set prompts on:"))
         layout.addWidget(choose_modding_game_label)
-        self.choose_modding_game_combobox = QComboBox()
-        for target in get_game_targets():
-            self.choose_modding_game_combobox.addItem(target.label, target)
-        self.choose_modding_game_combobox.currentIndexChanged.connect(lambda: self.update_build_buttons())
         layout.addWidget(self.choose_modding_game_combobox)
 
         # Apply episode button
@@ -68,6 +67,7 @@ class BuildMenuWidget(QWidget):
         return_to_main_menu_button.clicked.connect(lambda: self.parent_window.close())
         layout.addWidget(return_to_main_menu_button)
         self.setLayout(layout)
+        self.update_episode_display()
         
     def link_game_pack(self):
         """Save the relevant game pack path in a text file for future use."""
@@ -104,7 +104,9 @@ class BuildMenuWidget(QWidget):
         # Generate the necessary files for the selected game.
         build_target = self.choose_modding_game_combobox.currentData()
         try:
-            if build_target.pack_number == 4:
+            if build_target.pack_number == 2:
+                generateEarwaxFiles()
+            elif build_target.pack_number == 4:
                 generateFibbage3Files(selected_episodes, include_base_prompts, build_path)
             else:
                 generateFibbage4Files(selected_episodes, include_base_prompts, build_target.lang, build_path)
@@ -112,7 +114,7 @@ class BuildMenuWidget(QWidget):
             QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Base game backup not found! Link the game pack to use base prompts."))
             return
         except NotEnoughPromptsError:
-            QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Not enough prompts to generate files. Ensure that the selected episodes have at least {0} prompts in total to prevent softlocks, or include base prompts.").format(RECOMMENDED_PROMPTS))
+            QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Not enough prompts to generate files. Ensure that the selected episodes have at least {0} prompts in total to prevent softlocks, or include base prompts.").format(EAY_RECOMMENDED_PROMPTS))
             return
         QMessageBox.information(self, self.tr("Success"), self.tr("Files generated successfully for {0}.").format(build_target.label))
     
@@ -130,3 +132,9 @@ class BuildMenuWidget(QWidget):
         has_episodes = len(self.episode_display.selectedItems()) > 0
         self.generate_build_button.setEnabled(has_episodes)
         self.generate_and_install_button.setEnabled(has_episodes and self.is_selected_pack_linked())
+        
+    def update_episode_display(self):
+        game_id = self.choose_modding_game_combobox.currentData().game_id
+        self.episode_display.clear()
+        self.episode_display.addItems(list_episode_folders(game_id))
+        self.update_build_buttons()
