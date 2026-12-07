@@ -166,7 +166,7 @@ class EarwaxSound:
     def is_valid_prompt(self):
         if self.name.strip() == "":
             return False
-        return True
+        return bool(self.audio)
     
     @classmethod
     def from_dict(cls, d):
