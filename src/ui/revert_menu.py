@@ -1,4 +1,4 @@
-from core.fileManager import get_linked_game_pack_path, restore_fibbage_3, restore_fibbage_4
+from core.fileManager import get_linked_game_pack_path, restore_earwax, restore_fibbage_3, restore_fibbage_4
 from core.models import get_game_targets
 from PySide6.QtWidgets import QComboBox, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 class RevertMenuWidget(QWidget):
@@ -24,7 +24,9 @@ class RevertMenuWidget(QWidget):
         build_target = self.choose_revert_game_combobox.currentData()
         game_path = get_linked_game_pack_path(build_target.pack_number)
         if game_path is not None:
-            if build_target.pack_number == 4:
+            if build_target.pack_number == 2:
+                success = restore_earwax()
+            elif build_target.pack_number == 4:
                 success = restore_fibbage_3()
             elif build_target.pack_number == 9:
                 success = restore_fibbage_4(build_target.lang)

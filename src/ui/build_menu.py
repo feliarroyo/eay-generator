@@ -1,9 +1,8 @@
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QLabel, QListWidget, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-from core.fileManager import generateEarwaxFiles, generateFibbage3Files, generateFibbage4Files, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
+from core.fileManager import clear_build_directory, generateBuildFiles, get_linked_game_pack_path, is_pack_linked, list_episode_folders, registerPack, app_build_path
 from core.models import get_game_targets
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
-from core.constants import EAY_RECOMMENDED_PROMPTS
 from ui.revert_menu import RevertMenuWidget
 
 class BuildMenuWidget(QWidget):
@@ -104,17 +103,13 @@ class BuildMenuWidget(QWidget):
         # Generate the necessary files for the selected game.
         build_target = self.choose_modding_game_combobox.currentData()
         try:
-            if build_target.pack_number == 2:
-                generateEarwaxFiles()
-            elif build_target.pack_number == 4:
-                generateFibbage3Files(selected_episodes, include_base_prompts, build_path)
-            else:
-                generateFibbage4Files(selected_episodes, include_base_prompts, build_target.lang, build_path)
+            clear_build_directory(build_path)
+            generateBuildFiles(selected_episodes, build_target, build_path, include_base_prompts)
         except BaseBackupNotFoundError:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Base game backup not found! Link the game pack to use base prompts."))
             return
         except NotEnoughPromptsError:
-            QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Not enough prompts to generate files. Ensure that the selected episodes have at least {0} prompts in total to prevent softlocks, or include base prompts.").format(EAY_RECOMMENDED_PROMPTS))
+            QMessageBox.critical(self, self.tr("Error"), self.tr("Error: Not enough prompts to generate files. Add episodes with more prompts, or include base prompts."))
             return
         QMessageBox.information(self, self.tr("Success"), self.tr("Files generated successfully for {0}.").format(build_target.label))
     

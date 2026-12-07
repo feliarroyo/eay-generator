@@ -6,10 +6,9 @@ import uuid
 import sys
 from pathlib import Path
 
-from core.models import FIB4_LANGUAGES, CustomEpisode, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
-from core.constants import EARWAXAUDIO_FILE, EARWAX_FOLDERPATH, EARWAXPROMPT_FILE, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH, EAY_FILLER_SUGGESTIONS
+from core.models import FIB4_LANGUAGES, CustomEpisode, EarwaxAudioTemplate, EarwaxPromptsTemplate, fib3EAYTemplate, fib3EAYTemplate_Data, fib4EAYTemplate, fib4EAYTemplate_Data
+from core.constants import EARWAXAUDIO_FILE, EARWAX_FOLDERPATH, EARWAXAUDIO_FOLDER, EARWAXPROMPT_FILE, EARWAXPROMPT_FOLDER, FIB3_FILE, FIB3_FILE_WITH_EXTENSION, FIB3_FOLDERPATH, FIB4_FILE, FIB4_FILE_WITH_EXTENSION, FIB4_FOLDERPATH
 from core.exceptions import BaseBackupNotFoundError, NotEnoughPromptsError
-from core.validation import pad_suggestions, validate_prompt_count
 from core.episode_types import EPISODE_TYPES
 
 def get_user_data_path():
@@ -199,77 +198,85 @@ def backupFibbage4(path):
     for lang in FIB4_LANGUAGES:
         backupJetFiles(path, Path(FIB4_FOLDERPATH) / lang, FIB4_FILE_WITH_EXTENSION)
 
-def generateFibbageFiles(selected_episodes, base_folder_structure, shortieFileType, dataFileType, fileName, build_path=app_build_path, include_base_prompts=False):
-    """Generates the proper files for Enough About You games."""
-    
-    episode_prompts = [] # (episode_name, prompt) pair, as the name is needed to locate audio files
-    
-    # Read episode prompts from the selected episodes and create a shortie element
+def get_episode_prompts(selected_episodes, game_id):
+    """Read episode prompts from the selected episodes and create a shortie element."""
+    # Returns (episode_name, prompt) pair, as the episode name can be needed to locate audio files
+    episode_prompts = []
+        
     for episode in selected_episodes:
-        prompts = read_episode_prompts(episode.text())
+        prompts = read_episode_prompts(episode.text(), game_id)
         for prompt in prompts:
-            prompt.suggestions = pad_suggestions(prompt.suggestions, EAY_FILLER_SUGGESTIONS) # Pad suggestions to avoid softlocks
-            episode_prompts.append((episode.text(), prompt))
-    prompts = [prompt for _, prompt in episode_prompts]
-
-    # if not using base prompts, check that there are enough to prevent softlocks
-    if not include_base_prompts and not validate_prompt_count(prompts):
-        raise NotEnoughPromptsError()
-
-    tmi_shortie = shortieFileType(prompts).to_dict()
+            episode_prompts.append((episode.text(), prompt.validated_prompt()))
+    return episode_prompts
     
-    # Empty build folder if building on app folder
+def generate_jet_file(episode_prompts, include_base_prompts, shortieFileType):
+    """Validates that there are enough prompts included to prevent softlocks if base prompts are not being used."""
+    prompts = [prompt for _, prompt in episode_prompts]
+    if not include_base_prompts and not shortieFileType.MIN_PROMPTS <= len(prompts):
+        raise NotEnoughPromptsError()
+    return shortieFileType(prompts).to_dict()
+
+def clear_build_directory(build_path=app_build_path):
+    """Empties the build directory in case anything is left from a previous build."""
     if os.path.exists(build_path) and build_path == app_build_path:
         shutil.rmtree(build_path)
-        
-    # Create root directory for the files
+
+def prepare_build_directory(base_folder_structure, build_path):
+    """Creates the root directory for the new build."""
     target_path = Path(build_path) / base_folder_structure
     os.makedirs(target_path, exist_ok=True)
-    
-    # Include base prompts files and data if requested
-    if include_base_prompts:
-        # Check backup is valid
-        main_jet_path = Path(backup_path / base_folder_structure / fileName).with_suffix(".jet")
-        if not main_jet_path.exists():
-            raise BaseBackupNotFoundError(main_jet_path)
-        # Read base game main file from backup
-        with open(main_jet_path, 'r', encoding='utf-8') as f:
-            base_data = json.load(f)
-        tmi_shortie["content"].extend(base_data["content"])
-    
-    # Create tmi_shortie.jet file in the proper directory
+    return target_path
+
+def get_base_prompts(base_folder_structure, fileName):
+    # Check backup is valid
+    main_jet_path = Path(backup_path / base_folder_structure / fileName).with_suffix(".jet")
+    if not main_jet_path.exists():
+        raise BaseBackupNotFoundError(main_jet_path)
+    # Read base game main file from backup
+    with open(main_jet_path, 'r', encoding='utf-8') as f:
+        base_data = json.load(f)
+    return base_data["content"]
+
+def create_jet_file(target_path, fileName, tmi_shortie):
     main_output_path = Path(target_path / fileName).with_suffix(".jet")
     with open(main_output_path, 'w', encoding='utf-8') as f:
         json.dump(tmi_shortie, f, ensure_ascii=False, indent=4)
+        
+def place_audio_for_prompt(prompt_path, episode_name, prompt, game_id, audio_name="questionAudio.ogg"):
+    """Place the audio file for the prompt in the proper location."""
+    audio_path = get_episode_path(episode_name, game_id) / prompt.audio
+    if os.path.exists(audio_path):
+        shutil.copy2(audio_path, prompt_path / audio_name)
+
+def create_folder_for_prompt(prompt_path, prompt, dataFileType):
+    """Create a folder for the prompt and generate its data.jet file."""
+    # Create a folder for each prompt
+    prompt_data = dataFileType(prompt)
+    # Create data.jet file
+    data_jet_path = prompt_path / "data.jet"
+    with open(data_jet_path, 'w', encoding='utf-8') as f:
+        json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
+
+def generateBuildFiles(selected_episodes, build_target, build_path=app_build_path, include_base_prompts=False):
+    """Generates the proper files for the build target specified."""
+    episode_prompts = get_episode_prompts(selected_episodes, build_target.game_id)
+    tmi_shortie = generate_jet_file(episode_prompts, include_base_prompts, build_target.shortieFileType)
+    target_path = prepare_build_directory(build_target.base_folder_structure, build_path)
+    
+    if include_base_prompts: # Include base prompts files and data if requested
+        tmi_shortie["content"].extend(get_base_prompts(build_target.base_folder_structure, build_target.file_name))
+    
+    # Create tmi_shortie.jet file in the proper directory
+    create_jet_file(target_path, build_target.file_name, tmi_shortie)
     
     # Create folders for each prompt, with their data.jet file and audio file if applicable
     for prompt_index, (episode_name, prompt) in enumerate(episode_prompts):
-        # Create a folder for each prompt
-        prompt_data = dataFileType(prompt)
-        prompt_path = target_path / fileName / str(prompt_index)
+        prompt_path = target_path / build_target.file_name / prompt.get_prompt_folder(prompt_index)
         os.makedirs(prompt_path, exist_ok=True)
-
-        # Add audio file if needed
         if prompt.has_audio():
-            audio_path = get_episode_path(episode_name) / prompt.audio
-            if os.path.exists(audio_path):
-                shutil.copy2(audio_path, prompt_path / "questionAudio.ogg")
-
-        # Create data.jet file
-        data_jet_path = prompt_path / "data.jet"
-        with open(data_jet_path, 'w', encoding='utf-8') as f:
-            json.dump(prompt_data.to_dict(), f, ensure_ascii=False, indent=4)
-
-def generateEarwaxFiles():
-    pass
-
-def generateFibbage3Files(selected_episodes, include_base_prompts=False, build_path=app_build_path):
-    """Generates the necessary files for Fibbage 3 based on the provided prompts."""
-    return generateFibbageFiles(selected_episodes, "games/Fibbage3/content/", fib3EAYTemplate, fib3EAYTemplate_Data, FIB3_FILE, build_path, include_base_prompts)
-
-def generateFibbage4Files(selected_episodes, include_base_prompts=False, lang="en", build_path=app_build_path):
-    """Generates the necessary files for Fibbage 4 based on the provided prompts."""
-    return generateFibbageFiles(selected_episodes, f"games/Fibbage4/content/{lang}/", fib4EAYTemplate, fib4EAYTemplate_Data, FIB4_FILE, build_path, include_base_prompts)
+            place_audio_for_prompt(prompt_path, episode_name, prompt, build_target.game_id, prompt.get_audio_name(prompt_index))
+        if build_target.dataFileType is not None:
+            create_folder_for_prompt(prompt_path, prompt, build_target.dataFileType)
 
 def restore_base_game(game_content_path: Path, backup_path: Path, internal_name):
     """Restores the game to its original state using the backup_path provided."""
@@ -287,6 +294,11 @@ def restore_base_game(game_content_path: Path, backup_path: Path, internal_name)
     # Copy the backup files into the newly cleaned space
     shutil.copy2(backup_file, target_file)
     return True
+
+def restore_earwax():
+    game_content_path = Path(get_linked_game_pack_path(2)) / "games/Earwax/content"
+    backup_game_path = backup_path / "games/Earwax/content"
+    return (restore_base_game(game_content_path, backup_game_path, EARWAXPROMPT_FILE)) and (restore_base_game(game_content_path, backup_game_path, EARWAXAUDIO_FILE))
     
 def restore_fibbage_3():
     game_content_path = Path(get_linked_game_pack_path(4)) / "games/Fibbage3/content"
