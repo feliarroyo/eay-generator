@@ -80,9 +80,10 @@ class BuildMenuWidget(QWidget):
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Invalid game pack directory selected."))
                 
     def evaluate_link_status(self):
+        pack2_linked = self.tr("Linked") if is_pack_linked(2) else self.tr("Not Linked")
         pack4_linked = self.tr("Linked") if is_pack_linked(4) else self.tr("Not Linked")
         pack9_linked = self.tr("Linked") if is_pack_linked(9) else self.tr("Not Linked")
-        self.link_game_list.setText(self.tr(f"Pack 4 (Fibbage 3): {0}\nPack 9 (Fibbage 4): {1}".format(pack4_linked, pack9_linked)))
+        self.link_game_list.setText(self.tr("Pack 2 (Earwax): {0}\nPack 4 (Fibbage 3): {1}\nPack 9 (Fibbage 4): {2}".format(pack2_linked, pack4_linked, pack9_linked)))
         self.update_build_buttons()
 
     def build_and_apply_episode(self, include_base_prompts, selected_episodes):
