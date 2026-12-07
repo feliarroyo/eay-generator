@@ -20,6 +20,17 @@ class EpisodeEditWidget(QWidget):
         copy_temp_files_on_episode_folder(self.episode_name, self.episode_type)
         self.unsaved_changes = False
         self.save_episode_button.setEnabled(False)
+        self.check_and_warn_low_prompt_count()
+        
+    def check_and_warn_low_prompt_count(self):
+        """Verifies how many prompts were added, and gives a warning if the number is below the recommended amount for the episode type."""
+        if (len(self.prompts) < self.recommended_items):
+            QMessageBox.warning(
+                self,
+                self.tr("Warning: Low Prompt Count"),
+                self.tr("This episode has less entries than recommended for proper play.\nUnless you use base files, it can only be used in multi-episode builds that contain {0} or more total entries to prevent softlocks.").format(self.recommended_items),
+                QMessageBox.Ok,
+            )
         
     def return_to_menu(self):
         if self.unsaved_changes:
@@ -33,13 +44,6 @@ class EpisodeEditWidget(QWidget):
                 self.save_episode()
             elif reply == QMessageBox.Cancel:
                 return  # Do not return to the main menu if the user cancels
-        if (len(self.prompts) < self.recommended_items):
-            warning = QMessageBox.warning(
-                self,
-                self.tr("Warning: Low Prompt Count"),
-                self.tr("This episode has less entries than recommended for proper play.\nUnless you use base files, it can only be used in multi-episode builds that contain {0} or more total entries to prevent softlocks.").format(self.recommended_items),
-                QMessageBox.Ok,
-            )
         self.clear_editor()
         self.parent_window.switch_to_menu()
 
