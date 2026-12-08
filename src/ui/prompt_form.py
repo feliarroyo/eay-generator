@@ -1,5 +1,5 @@
 import os
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QPushButton,  QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QLineEdit, QListWidget, QPushButton,  QVBoxLayout, QWidget
 from core.fileManager import choose_audio_file, save_temp_audio
 
 class CustomDialog(QDialog):
@@ -33,6 +33,7 @@ class PromptFormWidget(QWidget):
             previous_audio_path = os.path.basename(self.current_audio_path)
         self.current_audio_path = save_temp_audio(source_file_path, previous_audio_path)
         self.audio_label.setText(self.tr("Audio loaded"))
+        return source_file_path
         
     def remove_audio(self):
         if self.current_audio_path is not None and os.path.exists(self.current_audio_path):
@@ -54,6 +55,62 @@ class PromptFormWidget(QWidget):
     def initializeForm(self):
         raise NotImplementedError("Subclasses must implement initializeForm() method.")
         
+    def add_lineedit_field(self, layout, label_text, label_tooltip=None, placeholder_text=None):
+        label = QLabel(label_text)
+        if (label_tooltip):
+            label.setToolTip(label_tooltip)
+        input = QLineEdit()
+        if placeholder_text:
+            input.setPlaceholderText(placeholder_text)
+        layout.addWidget(label)
+        layout.addWidget(input)
+        return input
+    
+    def add_family_unfriendly_checkbox(self, layout):
+        self.x_checkbox = QCheckBox(self.tr("Mark as Not Family-Friendly Prompt"))
+        self.x_checkbox.setToolTip(
+            self.tr(
+                "Check this box if the prompt is not family-friendly, and should be removed when playing using the Family-Friendly Filter in compatible games."
+            )
+        )
+        layout.addWidget(self.x_checkbox)
+        
+    def add_us_prompts_checkbox(self, layout):
+        self.us_checkbox = QCheckBox(self.tr("Mark as U.S.-Centric Prompt"))
+        self.us_checkbox.setToolTip(
+            self.tr(
+                "Check this box if the prompt is specific to U.S. culture, and should be removed when playing using the U.S. filter in compatible games."
+            )
+        )
+        layout.addWidget(self.us_checkbox)
+
+    def add_multiselect_list(self, layout, label_text, label_tooltip=None, items=None):
+        label = QLabel(label_text)
+        if (label_tooltip):
+            label.setToolTip(label_tooltip)
+        multiselect_list = QListWidget()
+        multiselect_list.setFixedHeight(100)
+        multiselect_list.setSelectionMode(QListWidget.MultiSelection)
+        if items:
+            multiselect_list.addItems(items)
+        layout.addWidget(label)
+        layout.addWidget(multiselect_list)
+        return multiselect_list
+    
+    def add_audio_buttons(self, layout):
+        self.audio_label = QLabel(self.tr("(No audio)"))
+        self.current_audio_path = None
+        self.add_audio_button = QPushButton(
+            self.tr("Set audio for current prompt (.ogg only)")
+        )
+        self.add_audio_button.clicked.connect(lambda: self.select_audio())
+        self.remove_audio_button = QPushButton(
+            self.tr("Remove audio for current prompt")
+        )
+        self.remove_audio_button.clicked.connect(lambda: self.remove_audio())
+        layout.addWidget(self.audio_label)
+        layout.addWidget(self.add_audio_button)
+        layout.addWidget(self.remove_audio_button)
     
     def __init__(self, parent_window):
         super().__init__()
